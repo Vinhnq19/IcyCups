@@ -50,12 +50,14 @@ namespace MiniKit.Unity.Tests
         }
 
         [Test]
-        public void Erase_NeedsTwoTapsAndTellsWhenItFailed()
+        public void Erase_NeedsTwoSeparateTapsAndTellsWhenItFailed()
         {
             Button erase = _panel.GetComponentInChildren<Button>();
 
             erase.onClick.Invoke();
-            Assert.That(_erased, Is.False);
+            erase.onClick.Invoke();
+            Assert.That(_erased, Is.False, "a double tap is not an answer");
+            _panel.Tick(0.6f);
             erase.onClick.Invoke();
 
             Assert.That(_erased, Is.True);
@@ -64,11 +66,24 @@ namespace MiniKit.Unity.Tests
         }
 
         [Test]
+        public void Erase_SecondTapMuchLater_AsksAgain()
+        {
+            Button erase = _panel.GetComponentInChildren<Button>();
+
+            erase.onClick.Invoke();
+            _panel.Tick(5f);
+            erase.onClick.Invoke();
+
+            Assert.That(_erased, Is.False);
+        }
+
+        [Test]
         public void Toggle_Hidden_TicksDoNothing()
         {
             _panel.Toggle();
             Assert.That(_panel.IsShown, Is.False);
-            Assert.DoesNotThrow(() => _panel.Tick(2f));
+            _panel.Tick(2f);
+            Assert.That(Array.Exists(_panel.GetComponentsInChildren<TMP_Text>(true), line => line.text.Contains("FPS")), Is.False);
 
             _panel.Toggle();
             Assert.That(_panel.IsShown, Is.True);

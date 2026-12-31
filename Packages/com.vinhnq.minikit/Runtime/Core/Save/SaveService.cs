@@ -114,9 +114,9 @@ namespace MiniKit.Core
         /// </summary>
         public bool Erase()
         {
-            if (!_store.TryDelete(BackupName)) return false;
-            _backupIsCurrent = false;
-            if (!_store.TryDelete(_name)) return false;
+            // The only good copy goes last, so a refusal in between never leaves just a damaged file.
+            if (!_store.TryDelete(_backupIsCurrent ? _name : BackupName)) return false;
+            if (!_store.TryDelete(_backupIsCurrent ? BackupName : _name)) return false;
             _erased = true;
             return true;
         }

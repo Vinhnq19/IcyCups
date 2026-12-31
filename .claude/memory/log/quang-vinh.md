@@ -1,5 +1,11 @@
 # Nhật ký: Quang Vinh
 
+## 2026-12-31 · gộp K1 và K2 vào main
+- Đã làm: reviewer soát phần bảng FPS, sửa 5 lỗi nhỏ (xóa file lưu, nút xóa, hai bài test yếu, `package.json` thiếu gói cần có); công khai 4 tài liệu.
+- Verify: `dotnet test` 120/120, EditMode 152/152, PlayMode 2/2.
+- Lưu ý: bản web trên GitHub Pages và APK build trước 5 sửa này.
+- Tiếp theo: mốc 1 trên nhánh mới từ `main`, chờ người dùng bảo.
+
 ## 2026-12-31 · feat/minikit-k2 (bảng FPS)
 - Đã làm: `DebugPanel`, `FrameStats`, `FrameRate`, xóa file lưu (`SaveService.Erase`), lệnh build `web-dev` và `android-dev`; đăng bản web 3 có `?debug`.
 - Verify: `dotnet test` 118/118, EditMode 149/149, PlayMode 2/2; bảng và nút xóa chạy trên web.

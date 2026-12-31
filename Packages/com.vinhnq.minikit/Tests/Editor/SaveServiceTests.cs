@@ -49,6 +49,7 @@ namespace MiniKit.Core.Tests
                 save.Flush();
             }
 
+            progress.Data.level = 9;
             progress.MarkDirty();
             Assert.That(save.Erase(), Is.True);
             save.Tick(10f);
@@ -81,6 +82,29 @@ namespace MiniKit.Core.Tests
 
             Assert.That(Open().Open<Progress>("progress", 1).Data.level, Is.EqualTo(4));
             Assert.That(_store.Files, Contains.Key("game.bak"));
+        }
+
+        [TestCase("game")]
+        [TestCase("game.bak")]
+        public void Erase_OnlyTheBackupIsGoodAndStoreRefuses_KeepsThatBackup(string refused)
+        {
+            SaveService save = Open();
+            SaveSection<Progress> progress = save.Open<Progress>("progress", 1);
+            for (int level = 2; level < 4; level++)
+            {
+                progress.Data.level = level;
+                progress.MarkDirty();
+                save.Flush();
+            }
+
+            _store.Files["game"] = "damaged";
+            save = Open();
+            Assert.That(save.Loaded, Is.EqualTo(SaveLoadResult.RestoredFromBackup));
+
+            _store.BreakOnDelete.Add(refused);
+            Assert.That(save.Erase(), Is.False);
+
+            Assert.That(Open().Open<Progress>("progress", 1).Data.level, Is.EqualTo(2));
         }
 
         [Test]

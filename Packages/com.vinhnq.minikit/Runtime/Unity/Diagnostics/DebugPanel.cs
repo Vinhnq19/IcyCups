@@ -15,6 +15,11 @@ namespace MiniKit.Unity
     public sealed class DebugPanel : MonoBehaviour
     {
         private const int AboveEverything = 1000;
+
+        // A double tap must not count as yes, and neither must a tap long after the question.
+        private const float SureAfterSeconds = 0.5f;
+        private const float SureUntilSeconds = 4f;
+
         private static readonly Vector2 Size = new Vector2(620f, 330f);
 
         private readonly FrameStats _stats = new FrameStats();
@@ -26,6 +31,7 @@ namespace MiniKit.Unity
         private TMP_Text _garbageLine;
         private TMP_Text _eraseLabel;
         private bool _eraseArmed;
+        private float _armedSeconds;
 
         public bool IsShown => gameObject.activeSelf;
 
@@ -45,6 +51,12 @@ namespace MiniKit.Unity
         public void Tick(float deltaSeconds)
         {
             if (!IsShown) return;
+
+            if (_eraseArmed)
+            {
+                _armedSeconds += deltaSeconds;
+                if (_armedSeconds > SureUntilSeconds) Disarm();
+            }
 
             if (_garbage.Valid) _mostGarbage = Math.Max(_mostGarbage, _garbage.LastValue);
             if (!_stats.Add(deltaSeconds)) return;
@@ -103,9 +115,12 @@ namespace MiniKit.Unity
             if (!_eraseArmed)
             {
                 _eraseArmed = true;
+                _armedSeconds = 0f;
                 _eraseLabel.text = "Sure? Tap again";
                 return;
             }
+
+            if (_armedSeconds < SureAfterSeconds) return;
 
             if (_eraseSave()) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             else _eraseLabel.text = "Could not erase";

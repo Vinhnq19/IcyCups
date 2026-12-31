@@ -3,5 +3,9 @@
   "version": "0.1.0",
   "displayName": "MiniKit",
   "description": "Small base shared by several games: saves, text, clock, seeded random and a state machine.",
-  "unity": "6000.3"
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.inputsystem": "1.19.0",
+    "com.unity.ugui": "2.0.0"
+  }
 }
