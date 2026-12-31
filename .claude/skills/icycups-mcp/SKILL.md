@@ -29,6 +29,6 @@ From the project root:
 powershell -ExecutionPolicy Bypass -File .claude/skills/icycups-mcp/scripts/unity-batch.ps1 -Mode compile
 ```
 
-Modes are `compile`, `editmode` and `playmode`; `-Filter <name>` narrows the tests. The script finds the Editor named in `ProjectVersion.txt` through Unity Hub or `UNITY_EXE`, prints compile errors and failed tests, and exits with 0 only on success. Exit code 2 means the Editor is open. The first run imports the project and can take several minutes, so run it in the background.
+Modes are `compile`, `editmode`, `playmode`, `web` and `android`; the last two write to `Build/` and print file sizes. To try the web build, start `web-build` from `.claude/launch.json`. For tests, `-Filter <name>` narrows the tests. The script finds the Editor named in `ProjectVersion.txt` through Unity Hub or `UNITY_EXE`, prints compile errors and failed tests, and exits with 0 only on success. Exit code 2 means the Editor is open. The first run imports the project and can take several minutes, so run it in the background.
 
 `unity projects verify . --json` checks missing or duplicate `.meta` files and version drift without starting the Editor, on machines that have the Unity CLI.

@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Compile or test the project with the Unity Editor closed.
+  Compile, test or build the project with the Unity Editor closed.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .claude/skills/icycups-mcp/scripts/unity-batch.ps1 -Mode editmode
 #>
 param(
-    [ValidateSet('compile', 'editmode', 'playmode')][string]$Mode = 'compile',
+    [ValidateSet('compile', 'editmode', 'playmode', 'web', 'android')][string]$Mode = 'compile',
     [string]$Filter
 )
 $ErrorActionPreference = 'Stop'
@@ -45,7 +45,15 @@ $results = Join-Path $logs "icycups-$Mode.xml"
 Remove-Item $log, $results -ErrorAction SilentlyContinue
 
 $unityArgs = "-batchmode -nographics -projectPath `"$root`" -logFile `"$log`""
+$builds = @{ web = 'WebGL', 'Web'; android = 'Android', 'Android' }
 if ($Mode -eq 'compile') { $unityArgs += ' -quit' }
+elseif ($builds.ContainsKey($Mode)) {
+    $target, $method = $builds[$Mode]
+    $output = Join-Path $root "Build\$method"
+    # Old files would stay next to the new ones, because their names contain a hash.
+    if (Test-Path $output) { Remove-Item $output -Recurse -Force }
+    $unityArgs += " -buildTarget $target -executeMethod IcyCups.Tools.PlayerBuilds.$method -buildOutput `"$output`""
+}
 else {
     $unityArgs += " -runTests -testPlatform $Mode -testResults `"$results`""
     if ($Filter) { $unityArgs += " -testFilter `"$Filter`"" }
@@ -60,7 +68,10 @@ if ($compileErrors) {
     Write-Output "FAILED: $($compileErrors.Count) compile error(s)"
     exit 1
 }
-if ($Mode -ne 'compile') {
+if ($builds.ContainsKey($Mode)) {
+    Select-String -Path $log -Pattern '^\[build\]|^Error building|error: ' | Select-Object -First 30 | ForEach-Object Line
+}
+elseif ($Mode -ne 'compile') {
     if (-not (Test-Path $results)) { Write-Output "FAILED: no test results, Unity exit code $code. Log: Logs/icycups-$Mode.log"; exit 1 }
     [xml]$xml = Get-Content $results -Raw
     $run = $xml.'test-run'

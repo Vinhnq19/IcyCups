@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #dff3fb; font-family: system-ui, sans-serif; }
+      /* dvh follows the phone's address bar as it slides away; vh is for older browsers. */
+      #game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; outline: none; touch-action: none; }
+      #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; color: #2b4a6b; text-align: center; }
+      #track { width: min(60vw, 260px); height: 10px; border-radius: 5px; background: #ffffff; overflow: hidden; }
+      #bar { width: 0; height: 100%; background: #ff8fa3; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1"></canvas>
+    <div id="loading">
+      <div id="message">{{{ PRODUCT_NAME }}}</div>
+      <div id="track"><div id="bar"></div></div>
+    </div>
+    <script>
+      // A browser can hold an old copy of this page whose game files are gone, so the way out is to reload.
+      function showError(text) {
+        var message = document.getElementById('message');
+        if (message) message.textContent = 'The game could not start. Please reload the page. (' + text + ')';
+      }
+    </script>
+    <script src="Build/{{{ LOADER_FILENAME }}}" onerror="showError('loader missing')"></script>
+    <script>
+      var bar = document.getElementById('bar');
+      if (window.createUnityInstance) createUnityInstance(document.getElementById('game'), {
+        arguments: [],
+        dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+        frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+        codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Unity reports a file that failed to load here, not through the promise.
+        showBanner: function (text, type) { if (type === 'error') showError(text); },
+        // Phones report up to 4; above 2 the picture looks the same and costs far more to draw.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      }, function (progress) {
+        bar.style.width = Math.round(progress * 100) + '%';
+      }).then(function () {
+        document.getElementById('loading').remove();
+      }).catch(showError);
+    </script>
+  </body>
+</html>
