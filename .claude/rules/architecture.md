@@ -15,7 +15,7 @@ Source: `docs/ke-hoach-trien-khai.md` section 3. Change the plan first if this h
 | `IcyCups.View` | `Assets/Scripts/View` | Core, Meta, all of MiniKit | grains, cups, belt, HUD, panels, effects, `GameRoot` |
 | `IcyCups.Tools` | `Assets/Scripts/Tools` (Editor only) | all | picture import, level editor, bots, difficulty report |
 | `IcyCups.Tests` | `Assets/Tests/EditMode` (Editor only) | Core, Meta, MiniKit | rules, replays, level data, text table |
-| `MiniKit.Core` | `Packages/com.vinhnq.minikit/Runtime/Core` | nothing, `noEngineReferences: true` | save, settings, text, clock, random, state machine, popup order |
+| `MiniKit.Core` | `Packages/com.vinhnq.minikit/Runtime/Core` | nothing, `noEngineReferences: true` | save, text, clock, random, state machine; settings and popup order come in step K3 |
 | `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, uGUI, TextMeshPro, Input System | audio, popups, screens, motion, save stores |
 | `MiniKit.<Module>` | `Packages/com.vinhnq.minikit.<module>` | `MiniKit.Core`; Offers, Daily and Events also Economy; `noEngineReferences: true` | Economy, Levels, Offers, Daily, Events, Ads |
 

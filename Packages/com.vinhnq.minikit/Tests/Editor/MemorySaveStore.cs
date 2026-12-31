@@ -8,22 +8,30 @@ namespace MiniKit.Core.Tests
         public readonly Dictionary<string, string> Files = new Dictionary<string, string>();
         public readonly List<string> Writes = new List<string>();
 
-        /// <summary>Writing this name fails and leaves half of the text behind, like a phone dying mid-write.</summary>
-        public string BreakOn { get; set; }
+        /// <summary>Writing these names fails and leaves half of the text behind, like a phone dying mid-write.</summary>
+        public readonly HashSet<string> BreakOnWrite = new HashSet<string>();
 
-        public bool TryRead(string name, out string text) => Files.TryGetValue(name, out text);
+        /// <summary>How many more reads of a name fail before it works again.</summary>
+        public readonly Dictionary<string, int> FailedReads = new Dictionary<string, int>();
+
+        public SaveReadResult Read(string name, out string text)
+        {
+            text = null;
+            if (FailedReads.TryGetValue(name, out int left) && left > 0)
+            {
+                FailedReads[name] = left - 1;
+                return SaveReadResult.Failed;
+            }
+
+            return Files.TryGetValue(name, out text) ? SaveReadResult.Found : SaveReadResult.Missing;
+        }
 
         public bool TryWrite(string name, string text)
         {
             Writes.Add(name);
-            if (name == BreakOn)
-            {
-                Files[name] = text.Substring(0, text.Length / 2);
-                return false;
-            }
-
-            Files[name] = text;
-            return true;
+            bool works = !BreakOnWrite.Contains(name);
+            Files[name] = works ? text : text.Substring(0, text.Length / 2);
+            return works;
         }
     }
 }

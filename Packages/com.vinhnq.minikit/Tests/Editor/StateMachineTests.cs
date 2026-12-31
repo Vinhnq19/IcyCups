@@ -72,6 +72,20 @@ namespace MiniKit.Core.Tests
         }
 
         [Test]
+        public void Go_EnterThrew_IsInTheNewStateAndCanLeaveIt()
+        {
+            int reports = 0;
+            _machine.Changed += (from, to) => reports++;
+            _machine.OnEnter(Screen.Home, () => throw new Exception("broken"));
+
+            Assert.Throws<Exception>(() => _machine.Go(Screen.Home));
+
+            Assert.That(_machine.Current, Is.EqualTo(Screen.Home));
+            Assert.That(reports, Is.EqualTo(0));
+            Assert.That(_machine.CanGo(Screen.Play), Is.True);
+        }
+
+        [Test]
         public void CanGo_ReportsWithoutMoving()
         {
             Assert.That(_machine.CanGo(Screen.Home), Is.True);

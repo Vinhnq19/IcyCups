@@ -84,6 +84,14 @@ namespace MiniKit.Core.Tests
             Assert.That(error.Message, Does.Contain("play").And.Contain("line 3"));
         }
 
+        [Test]
+        public void New_TextWithoutAKey_NamesTheLine()
+        {
+            var error = Assert.Throws<FormatException>(() => new Localizer("key,en\n,Play\n"));
+
+            Assert.That(error.Message, Does.Contain("line 2"));
+        }
+
         [TestCase("")]
         [TestCase("key\nplay\n")]
         public void New_TableWithoutLanguages_Throws(string csv)

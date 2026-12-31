@@ -12,6 +12,12 @@ namespace MiniKit.Core.Tests
         }
 
         [Test]
+        public void SystemClock_Today_IsTheDevicesOwnDate()
+        {
+            Assert.That(new SystemClock().Today.Kind, Is.EqualTo(DateTimeKind.Local));
+        }
+
+        [Test]
         public void FakeClock_LateEveningUtc_TodayFollowsThePlayersOffset()
         {
             var clock = new FakeClock(new DateTime(2026, 12, 31, 18, 0, 0, DateTimeKind.Utc)) { Offset = TimeSpan.FromHours(7) };

@@ -32,6 +32,12 @@ namespace MiniKit.Core.Tests
         }
 
         [Test]
+        public void Parse_RowOfEmptyCells_IsABlankLine()
+        {
+            Assert.That(CsvTable.Parse("a,b\n,\nk,v\n,\n").Count, Is.EqualTo(2));
+        }
+
+        [Test]
         public void Parse_MissingCell_NamesTheLine()
         {
             var error = Assert.Throws<FormatException>(() => CsvTable.Parse("a,b\nk,\"x\ny\"\nbad\n"));

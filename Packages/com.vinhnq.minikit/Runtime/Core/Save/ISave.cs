@@ -10,7 +10,7 @@ namespace MiniKit.Core
         /// </summary>
         SaveSection<T> Open<T>(string key, int version, Func<int, string, string> upgrade = null) where T : class, new();
 
-        /// <summary>Writes now if anything changed. False when the write failed; it is tried again later.</summary>
+        /// <summary>Writes now if anything changed. False when something was not saved; it is tried again later.</summary>
         bool Flush();
     }
 }

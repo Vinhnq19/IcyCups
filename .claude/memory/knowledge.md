@@ -23,7 +23,18 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 - Nguồn: đọc `.gitignore` ngày 31/12/2026.
 - Phạm vi: mốc 0, project test ngoài Unity.
 
+### Bẫy: lưu game, "đọc lỗi" không phải "không có file"
+- Luật: `ISaveStore.Read` trả `Failed` khi không chắc; chỉ trả `Missing` khi biết chắc không có file.
+- Vì sao: coi lỗi đọc là người chơi mới thì lần ghi sau đè mất tiến trình.
+- Nếu vi phạm: người chơi mất dữ liệu mà không có cảnh báo.
+- Nguồn: reviewer soát nhánh K1 ngày 31/12/2026, đã tái hiện bằng test trong `SaveDamageTests`.
+- Phạm vi: mọi lớp chạy `ISaveStore`, trước mắt là `FileSaveStore` và `WebSaveStore` ở K2.
+
+### Còn phải thử ở K2 trên bản web
+- `webGLExceptionSupport` đang là 1: lỗi null trong bước nâng cấp file lưu có thể không vào `catch`. Chưa thử.
+- Hai tab cùng mở game thì tab ghi sau đè tab trước. Chưa xử lý.
+
 ## Còn lệch, chưa ai chốt
 
 - ~~Tên khối code `DaBao.*`~~ -> `IcyCups.*` (31/12/2026, khớp tên game).
-- **Bảng chữ:** đã chốt CSV, `Assets/Localization` còn JSON tới khi làm bước K1 của MiniKit.
+- **Bảng chữ:** đã chốt CSV, tên màn và câu mẹo đã ở `strings.csv`; chữ giao diện còn ở `vi.json`, chuyển dần theo từng màn hình.

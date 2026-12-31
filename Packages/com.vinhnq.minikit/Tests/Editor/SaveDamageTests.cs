@@ -93,9 +93,9 @@ namespace MiniKit.Core.Tests
         public void Flush_DiesWhileWriting_NextStartHasTheLastGoodSave()
         {
             Save(10);
-            _store.BreakOn = "game";
+            _store.BreakOnWrite.Add("game");
             Save(20);
-            _store.BreakOn = null;
+            _store.BreakOnWrite.Clear();
 
             Assert.That(Amount(), Is.EqualTo(10));
         }
@@ -105,7 +105,7 @@ namespace MiniKit.Core.Tests
         {
             Save(10);
             string before = _store.Files["game"];
-            _store.BreakOn = "game.bak";
+            _store.BreakOnWrite.Add("game.bak");
             Save(20);
 
             Assert.That(_store.Files["game"], Is.EqualTo(before));
@@ -119,9 +119,9 @@ namespace MiniKit.Core.Tests
             SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
             coins.Data.amount = 20;
             coins.MarkDirty();
-            _store.BreakOn = "game";
+            _store.BreakOnWrite.Add("game");
             save.Tick(1f);
-            _store.BreakOn = null;
+            _store.BreakOnWrite.Clear();
 
             save.Tick(10f);
 
@@ -134,12 +134,177 @@ namespace MiniKit.Core.Tests
             SaveService save = Open();
             SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
             coins.MarkDirty();
-            _store.BreakOn = "game";
+            _store.BreakOnWrite.Add("game");
 
             for (int i = 0; i < 600; i++) save.Tick(1f / 60f);
 
             Assert.That(_store.Writes.Count, Is.InRange(2, 4));
             Assert.That(_warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Flush_MainThenBackupWritesFail_OneGoodCopyIsLeft()
+        {
+            Save(10);
+            SaveService save = Open();
+            SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+            coins.Data.amount = 20;
+            coins.MarkDirty();
+            _store.BreakOnWrite.Add("game");
+            save.Flush();
+
+            _store.BreakOnWrite.Add("game.bak");
+            save.Flush();
+
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void Flush_AfterRestore_DoesNotRiskTheOnlyGoodCopy()
+        {
+            Save(10);
+            Save(20);
+            _store.Files["game"] = "broken";
+            SaveService save = Open();
+            SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+            coins.MarkDirty();
+            _store.BreakOnWrite.Add("game.bak");
+            _store.BreakOnWrite.Add("game");
+            save.Flush();
+
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
+        // Whatever order writes fail in, a save that once succeeded is never lost.
+        [Test]
+        public void Flush_WritesFailAtRandom_NeverLosesASavedValue()
+        {
+            for (uint seed = 1; seed <= 2000; seed++)
+            {
+                var random = new SeededRandom(seed);
+                _store = new MemorySaveStore();
+                int amount = 0, saved = 0;
+
+                for (int run = 0; run < 5; run++)
+                {
+                    _store.BreakOnWrite.Clear();
+                    SaveService save = Open();
+                    SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+                    Assert.That(coins.Data.amount, Is.InRange(saved, amount), $"seed {seed}, run {run}");
+
+                    for (int change = random.Range(1, 5); change > 0; change--)
+                    {
+                        _store.BreakOnWrite.Clear();
+                        if (random.Range(0, 3) == 0) _store.BreakOnWrite.Add("game");
+                        if (random.Range(0, 3) == 0) _store.BreakOnWrite.Add("game.bak");
+                        coins.Data.amount = ++amount;
+                        coins.MarkDirty();
+                        if (save.Flush()) saved = amount;
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Load_ReadFailsOnce_TriesAgain()
+        {
+            Save(10);
+            Save(20);
+            _store.FailedReads["game"] = 1;
+
+            Assert.That(Amount(), Is.EqualTo(20));
+        }
+
+        [TestCase("game")]
+        [TestCase("game.bak")]
+        public void Load_ReadKeepsFailing_NeverWrites(string unreadable)
+        {
+            Save(10);
+            Save(20);
+            if (unreadable == "game.bak") _store.Files["game"] = "broken";
+            _store.FailedReads[unreadable] = 100;
+            string main = _store.Files["game"], backup = _store.Files["game.bak"];
+
+            SaveService save = Open();
+            SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+            coins.Data.amount = 1;
+            coins.MarkDirty();
+            save.Flush();
+
+            Assert.That(save.Loaded, Is.EqualTo(SaveLoadResult.Unreadable));
+            Assert.That(coins.IsLocked, Is.True);
+            Assert.That(_store.Files["game"], Is.EqualTo(main));
+            Assert.That(_store.Files["game.bak"], Is.EqualTo(backup));
+            Assert.That(_warnings, Is.Not.Empty);
+        }
+
+        [Test]
+        public void Load_BothFilesBroken_KeepsBothBrokenCopies()
+        {
+            _store.Files["game"] = "broken main";
+            _store.Files["game.bak"] = "broken backup";
+
+            Open();
+
+            Assert.That(_store.Files["game.bad"], Is.EqualTo("broken main"));
+            Assert.That(_store.Files["game.bak.bad"], Is.EqualTo("broken backup"));
+        }
+
+        [Test]
+        public void Load_BrokenCopyCannotBeKept_DoesNotClaimItWas()
+        {
+            _store.Files["game"] = "broken";
+            _store.BreakOnWrite.Add("game.bad");
+
+            Open();
+
+            Assert.That(_warnings, Has.Count.EqualTo(1));
+            Assert.That(_warnings[0], Does.Contain("could not be kept"));
+        }
+
+        [Test]
+        public void Tick_OneSectionCannotBeEncoded_SavesTheOthersAndDoesNotThrowEveryFrame()
+        {
+            var codec = new PickyCodec();
+            var save = new SaveService(_store, codec, "game", _warnings.Add);
+            SaveSection<Coins> good = save.Open<Coins>("good", 1);
+            SaveSection<Coins> bad = save.Open<Coins>("bad", 1);
+            good.Data.amount = 7;
+            bad.Data.amount = PickyCodec.Refused;
+            bad.MarkDirty();
+            good.MarkDirty();
+
+            for (int i = 0; i < 600; i++) save.Tick(1f / 60f);
+
+            Assert.That(Open().Open<Coins>("good", 1).Data.amount, Is.EqualTo(7));
+            Assert.That(codec.Refusals, Is.InRange(2, 4));
+            Assert.That(_warnings, Has.Count.EqualTo(1));
+
+            bad.Data.amount = 8;
+            Assert.That(save.Flush(), Is.True);
+            Assert.That(Open().Open<Coins>("bad", 1).Data.amount, Is.EqualTo(8));
+        }
+
+        private sealed class PickyCodec : ISaveCodec
+        {
+            public const int Refused = -1;
+
+            private readonly TestCodec _inner = new TestCodec();
+
+            public int Refusals { get; private set; }
+
+            public string Encode<T>(T value) where T : class
+            {
+                if (value is Coins coins && coins.amount == Refused)
+                {
+                    Refusals++;
+                    throw new Exception("cannot encode");
+                }
+
+                return _inner.Encode(value);
+            }
+
+            public T Decode<T>(string text) where T : class => _inner.Decode<T>(text);
         }
 
         [Test]

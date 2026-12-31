@@ -40,7 +40,8 @@ namespace MiniKit.Core
                 }
                 while (Take(text, ref at, ','));
 
-                bool blank = cells.Count == 1 && cells[0].Length == 0;
+                // Spreadsheets export an empty row as ",,".
+                bool blank = cells.TrueForAll(c => c.Length == 0);
                 if (!blank)
                 {
                     if (rows.Count > 0 && cells.Count != rows[0].Cells.Length)

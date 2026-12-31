@@ -4,13 +4,14 @@ using System.Collections.Generic;
 namespace MiniKit.Core
 {
     /// <summary>
-    /// Keeps every section in one file. Before each write the last good save becomes the backup,
+    /// Keeps every section in one file, with the last good save beside it as a backup,
     /// so there is always one complete copy on the device.
     /// </summary>
     public sealed class SaveService : ISave
     {
         private const float WriteDelaySeconds = 0.5f;
         private const float RetryDelaySeconds = 5f;
+        private const int ReadAttempts = 3;
 
         private readonly ISaveStore _store;
         private readonly ISaveCodec _codec;
@@ -21,6 +22,7 @@ namespace MiniKit.Core
         private readonly Dictionary<string, Action> _changed = new Dictionary<string, Action>();
 
         private string _lastGood;
+        private bool _backupIsCurrent;
         private float _untilWrite;
         private bool _dirty;
         private bool _failing;
@@ -44,6 +46,8 @@ namespace MiniKit.Core
         {
             if (string.IsNullOrEmpty(key)) throw new ArgumentException("A section needs a key.", nameof(key));
             if (!_opened.Add(key)) throw new InvalidOperationException($"Save section '{key}' is already open.");
+
+            if (Loaded == SaveLoadResult.Unreadable) return new SaveSection<T>(new T(), true, null);
 
             SaveEntry entry = _file.entries.Find(e => e.key == key);
             if (entry == null) return Section(new T(), key, version);
@@ -88,22 +92,57 @@ namespace MiniKit.Core
         {
             if (!_dirty) return true;
 
-            foreach (Action encode in _changed.Values) encode();
-            _changed.Clear();
-
-            string text = SaveEnvelope.Wrap(_codec.Encode(_file));
-            // Never touch the main file unless the backup is safe.
-            if ((_lastGood != null && !_store.TryWrite(BackupName, _lastGood)) || !_store.TryWrite(_name, text))
+            string problem = EncodeChanges();
+            if (!TryWriteFile()) problem = "it could not be written";
+            if (problem != null)
             {
                 _untilWrite = RetryDelaySeconds;
-                if (!_failing) _warn?.Invoke("The save could not be written. Trying again every few seconds.");
+                if (!_failing) _warn?.Invoke($"Not everything was saved: {problem}. Trying again every few seconds.");
                 _failing = true;
                 return false;
             }
 
-            _lastGood = text;
             _dirty = false;
             _failing = false;
+            return true;
+        }
+
+        /// <summary>Returns what went wrong, or null. One section that cannot be encoded must not stop the others.</summary>
+        private string EncodeChanges()
+        {
+            string problem = null;
+            foreach (string key in new List<string>(_changed.Keys))
+            {
+                try
+                {
+                    _changed[key]();
+                    _changed.Remove(key);
+                }
+                catch (Exception error)
+                {
+                    problem = $"section '{key}' failed with {error.Message}";
+                }
+            }
+
+            return problem;
+        }
+
+        private bool TryWriteFile()
+        {
+            string text = SaveEnvelope.Wrap(_codec.Encode(_file));
+            if (text == _lastGood && !_backupIsCurrent) return true;
+
+            // At every moment one of the two files is complete: the main file is only touched once the backup
+            // holds the last good save, and a backup that already holds it is not touched at all.
+            if (_lastGood != null && !_backupIsCurrent)
+            {
+                if (!_store.TryWrite(BackupName, _lastGood)) return false;
+                _backupIsCurrent = true;
+            }
+
+            if (!_store.TryWrite(_name, text)) return false;
+            _lastGood = text;
+            _backupIsCurrent = false;
             return true;
         }
 
@@ -127,28 +166,50 @@ namespace MiniKit.Core
 
         private SaveFile Load()
         {
-            bool hasMain = _store.TryRead(_name, out string main);
-            if (hasMain && TryParse(main, out SaveFile file))
+            SaveReadResult mainRead = Read(_name, out string main);
+            if (mainRead == SaveReadResult.Failed) return Unreadable(_name);
+            if (mainRead == SaveReadResult.Found && TryParse(main, out SaveFile file))
             {
                 Loaded = SaveLoadResult.Loaded;
                 return file;
             }
 
-            if (hasMain)
+            SaveReadResult backupRead = Read(BackupName, out string backup);
+            if (backupRead == SaveReadResult.Failed) return Unreadable(BackupName);
+            if (mainRead == SaveReadResult.Found) KeepBroken(_name, main);
+            if (backupRead == SaveReadResult.Found && TryParse(backup, out file))
             {
-                _store.TryWrite(_name + ".bad", main);
-                _warn?.Invoke($"The save is damaged. A copy is kept as '{_name}.bad'.");
-            }
-
-            bool hasBackup = _store.TryRead(BackupName, out string backup);
-            if (hasBackup && TryParse(backup, out file))
-            {
+                _backupIsCurrent = true;
                 Loaded = SaveLoadResult.RestoredFromBackup;
                 return file;
             }
 
-            Loaded = hasMain || hasBackup ? SaveLoadResult.StartedOver : SaveLoadResult.New;
+            if (backupRead == SaveReadResult.Found) KeepBroken(BackupName, backup);
+            bool hadSave = mainRead == SaveReadResult.Found || backupRead == SaveReadResult.Found;
+            Loaded = hadSave ? SaveLoadResult.StartedOver : SaveLoadResult.New;
             return new SaveFile();
+        }
+
+        private SaveReadResult Read(string name, out string text)
+        {
+            SaveReadResult result = SaveReadResult.Failed;
+            text = null;
+            for (int i = 0; i < ReadAttempts && result == SaveReadResult.Failed; i++) result = _store.Read(name, out text);
+            return result;
+        }
+
+        private SaveFile Unreadable(string name)
+        {
+            _warn?.Invoke($"'{name}' could not be read. Nothing will be saved until the game starts again.");
+            Loaded = SaveLoadResult.Unreadable;
+            return new SaveFile();
+        }
+
+        private void KeepBroken(string name, string text)
+        {
+            bool kept = _store.TryWrite(name + ".bad", text);
+            _warn?.Invoke(kept ? $"'{name}' is damaged. A copy is kept as '{name}.bad'."
+                               : $"'{name}' is damaged, and a copy could not be kept.");
         }
 
         private bool TryParse(string text, out SaveFile file)

@@ -10,6 +10,12 @@ namespace MiniKit.Core
         RestoredFromBackup,
 
         /// <summary>Both copies were damaged.</summary>
-        StartedOver
+        StartedOver,
+
+        /// <summary>
+        /// A save may exist but could not be read. Every section is locked and nothing is written,
+        /// so a passing fault cannot replace the player's progress. Create a new SaveService to try again.
+        /// </summary>
+        Unreadable
     }
 }

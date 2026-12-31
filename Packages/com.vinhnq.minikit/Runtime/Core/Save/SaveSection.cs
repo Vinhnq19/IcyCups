@@ -17,8 +17,8 @@ namespace MiniKit.Core
         public T Data { get; }
 
         /// <summary>
-        /// True when the saved data could not be used: it is from a newer version of the game, or its upgrade
-        /// failed. The game runs on defaults and the saved data is left as it is.
+        /// True when the saved data could not be used: it could not be read, it is from a newer version of the
+        /// game, or its upgrade failed. The game runs on defaults and the saved data is left as it is.
         /// </summary>
         public bool IsLocked { get; }
 

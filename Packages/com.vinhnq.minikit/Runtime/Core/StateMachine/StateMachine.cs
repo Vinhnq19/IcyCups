@@ -41,6 +41,11 @@ namespace MiniKit.Core
 
         public bool CanGo(TState to) => !_moving && _steps.Contains((Current, to));
 
+        /// <remarks>
+        /// If the exit action throws, the machine stays where it was. If the enter action throws, it is already in
+        /// the new state, <see cref="Changed"/> is not raised, and it can leave normally.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">The step is not allowed, or another step is running.</exception>
         public void Go(TState to)
         {
             // A step inside a step would run the handlers of two states interleaved.

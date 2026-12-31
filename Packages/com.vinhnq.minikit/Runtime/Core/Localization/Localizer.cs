@@ -24,6 +24,7 @@ namespace MiniKit.Core
             for (int i = 1; i < rows.Count; i++)
             {
                 string key = rows[i].Cells[0];
+                if (key.Length == 0) throw new FormatException($"CSV line {rows[i].Line}: text without a key.");
                 if (!_rows.TryAdd(key, rows[i].Cells))
                     throw new FormatException($"CSV line {rows[i].Line}: key '{key}' is used twice.");
             }
