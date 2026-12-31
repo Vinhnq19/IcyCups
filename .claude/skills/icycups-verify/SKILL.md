@@ -10,6 +10,7 @@ A claim needs output from a command or tool run in this turn, after the last edi
 |---|---|
 | Any C# | 0 compile errors, no new console errors |
 | Core or Meta | the related tests, then the whole EditMode suite |
+| MiniKit | `dotnet test` on its project, then the EditMode suite |
 | Level data | saved solutions still win, capacity adds up |
 | Scene, prefab, UI | opened in the Editor, screenshot of Play mode |
 | Performance | numbers before and after, with machine, browser and date in `docs/benchmark.md` |

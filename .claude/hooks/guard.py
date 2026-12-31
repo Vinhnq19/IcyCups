@@ -35,8 +35,9 @@ FORBIDDEN_CS = [
     (r"\bInput\s*\.\s*(Get\w+|mousePosition|mouseScrollDelta|touchCount|touches|anyKey\w*|acceleration)\b",
      "The old Input Manager is off in this project. Use Input System actions."),
 ]
+NO_ENGINE = (r"\bUnity(Engine|Editor)\b", "Core, Meta and MiniKit.Core are plain C# (noEngineReferences).")
 FORBIDDEN_PURE = [
-    (r"\bUnity(Engine|Editor)\b", "Core and Meta are plain C# (noEngineReferences)."),
+    NO_ENGINE,
     (r"\bDateTime(Offset)?\s*\.\s*(Now|UtcNow|Today)\b", "Take time from IClock (Meta) or ticks (Core)."),
 ]
 FORBIDDEN_CORE = [
@@ -89,6 +90,8 @@ def main():
             rules += FORBIDDEN_PURE
         if re.match(r"Assets/Scripts/Core/", rel, re.I):
             rules += FORBIDDEN_CORE
+        if re.match(r"Packages/com\.vinhnq\.minikit/Runtime/Core/", rel, re.I):
+            rules.append(NO_ENGINE)
         for pattern, reason in rules:
             hit = re.search(pattern, code)
             if hit:

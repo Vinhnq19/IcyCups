@@ -5,7 +5,7 @@ description: Write a short executable plan before larger work on Icy Cups. Use f
 # Plan
 
 1. Read the matching milestone in `docs/ke-hoach-trien-khai.md` section 10 and its "Xong khi" column. That is the definition of done.
-2. Load `icycups-architecture` when new types or assemblies appear. At the start of a milestone, score the VContainer signs in section 10 of `docs/thiet-ke-bo-khung.md` and say the result in one line.
+2. Load `icycups-architecture` when new types or assemblies appear. At the start of a milestone, score the VContainer signs in `Packages/com.vinhnq.minikit/AI.md` and report in the shape it gives.
 3. For an unfamiliar feature, look at how open-source projects do it and check their licence. Learn the approach; do not paste their code.
 4. Write `.claude/memory/plans/YYYY-MM-DD-<slug>.md` in Vietnamese:
 

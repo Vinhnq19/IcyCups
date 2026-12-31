@@ -25,4 +25,4 @@ Read `.claude/rules/architecture.md` first. It holds the assembly table and the 
 4. Create the asmdef with only the references in the table. Core keeps `"noEngineReferences": true`.
 5. Wire it in `GameRoot`.
 
-Stop and ask the user before adding a package, a DI container, an event bus or a new assembly: the plan rejected or omitted those on purpose. To propose VContainer, score the four signs in section 10 of the MiniKit design first and quote the evidence.
+Stop and ask the user before adding a package, a DI container, an event bus or a new assembly: the plan rejected or omitted those on purpose. To propose VContainer, score the four signs in `Packages/com.vinhnq.minikit/AI.md` first and quote the evidence.

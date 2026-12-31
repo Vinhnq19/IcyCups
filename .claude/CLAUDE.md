@@ -20,8 +20,8 @@ Unity 6000.3.15f1 LTS, URP 17.3, Input System only, uGUI with TextMeshPro, Test 
 | Folder | Holds |
 |---|---|
 | `Assets/Scripts/{Core,Meta,View,Tools}` | Code, one assembly each. Not created yet |
-| `Packages/com.vinhnq.minikit*` | MiniKit, the user's own framework shared between games. Not created yet |
-| `Assets/Tests` | Tests. Not created yet |
+| `Packages/com.vinhnq.minikit*` | MiniKit, the user's own framework shared between games. Read `Packages/com.vinhnq.minikit/AI.md` before planning and at the start of a milestone |
+| `Assets/Tests` | Tests of Icy Cups itself. MiniKit keeps its own in `Tests/` |
 | `Assets/Levels`, `Assets/Localization` | Exported level data and text |
 | `Assets/Art` | 50 pictures and UI images |
 | `docs` | Design, plans, answers to the user's questions |

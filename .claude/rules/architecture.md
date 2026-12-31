@@ -19,13 +19,13 @@ Source: `docs/ke-hoach-trien-khai.md` section 3. Change the plan first if this h
 | `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, uGUI, TextMeshPro, Input System | audio, popups, screens, motion, save stores |
 | `MiniKit.<Module>` | `Packages/com.vinhnq.minikit.<module>` | `MiniKit.Core`; Offers, Daily and Events also Economy; `noEngineReferences: true` | Economy, Levels, Offers, Daily, Events, Ads |
 
-MiniKit design: `docs/thiet-ke-bo-khung.md`. No code exists yet. Icy Cups does not use the Ads module.
+MiniKit design: `docs/thiet-ke-bo-khung.md`. Only `MiniKit.Core` exists so far. Icy Cups does not use the Ads module.
 
 - Only `GameRoot` holds the `Kit` object. Every other class receives just the interfaces it needs.
 - MiniKit never mentions ice, cups or belts, and never references an `IcyCups.*` assembly. Modules take their numbers from the game.
 - Data flows one way. A tap becomes `PlayerCommand(tick, cell)`, `GameSession.Step()` applies it, View reads the grid and the event list. View never changes rules or state.
 - Core runs at 60 fixed ticks per second on integers only. No `float`, `System.Random`, wall clock, or iteration over unordered collections: the same seed and commands must give the same state hash on web, Android and desktop.
-- Events are structs in a reused array. No global event bus, no service locator, no DI container: `GameRoot` wires everything in one readable file. At the start of a milestone score the four signs in section 10 of the MiniKit design; with two or more, propose VContainer and let the user decide.
+- Events are structs in a reused array. No global event bus, no service locator, no DI container: `GameRoot` wires everything in one readable file. At the start of a milestone score the four signs in `Packages/com.vinhnq.minikit/AI.md`; with two or more, propose VContainer and let the user decide.
 - Slow or disabled effects must not change a game's result.
 - `GameSession` is a state machine (Waiting, Playing, Stuck, Won, Lost). No scattered flags.
 - Rewards, storage and time go through MiniKit's `IRewardGate`, `ISaveStore` and `IClock`; the balance log goes through `IGameLog` in Meta. Icy Cups uses `SkipGate`, never real ads.

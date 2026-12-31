@@ -138,6 +138,10 @@ def check_hooks():
         ("Assets\\Scripts\\Core\\A.cs", "// no float here\nint speed;", None),
         ("Assets\\Scripts\\View\\A.cs", "float t = Time.deltaTime;", None),
         ("Assets\\Scripts\\View\\A.cs", "var p = Input.mousePosition;", "deny"),
+        ("Packages\\com.vinhnq.minikit\\Runtime\\Core\\A.cs", "int a;", None),
+        ("Packages\\com.vinhnq.minikit\\Runtime\\Core\\A.cs", "using UnityEngine;", "deny"),
+        ("Packages\\com.unity.ugui\\A.cs", "int a;", "deny"),
+        ("Assets\\Plugins\\A.cs", "int a;", "deny"),
         ("docs\\hoi-dap.md", "text", None),
     ]:
         got = run_hook("guard", write(rel, content)).get("permissionDecision")
