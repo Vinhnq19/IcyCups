@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <title>Icy Cups</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #dff3fb; font-family: system-ui, sans-serif; }
+      /* dvh follows the phone's address bar as it slides away; vh is for older browsers. */
+      #game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; outline: none; touch-action: none; }
+      #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; color: #2b4a6b; text-align: center; }
+      #track { width: min(60vw, 260px); height: 10px; border-radius: 5px; background: #ffffff; overflow: hidden; }
+      #bar { width: 0; height: 100%; background: #ff8fa3; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1"></canvas>
+    <div id="loading">
+      <div id="message">Icy Cups</div>
+      <div id="track"><div id="bar"></div></div>
+    </div>
+    <script src="Build/1afccccc677a19dc26c2c821a040f9dc.loader.js"></script>
+    <script>
+      var bar = document.getElementById('bar');
+      createUnityInstance(document.getElementById('game'), {
+        arguments: [],
+        dataUrl: 'Build/f0ca6eaac7d9725139407e5985a80715.data.unityweb',
+        frameworkUrl: 'Build/d8a69fbdeb0755371da8dbf3a36bc13a.framework.js.unityweb',
+        codeUrl: 'Build/e85fef4eac2ee9abd3636f63504c5cd3.wasm.unityweb',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: "Bitjutsu",
+        productName: "Icy Cups",
+        productVersion: "0.1.0",
+        // Phones report up to 4; above 2 the picture looks the same and costs far more to draw.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      }, function (progress) {
+        bar.style.width = Math.round(progress * 100) + '%';
+      }).then(function () {
+        document.getElementById('loading').remove();
+      }).catch(function (error) {
+        document.getElementById('message').textContent = 'The game could not start: ' + error;
+      });
+    </script>
+  </body>
+</html>
