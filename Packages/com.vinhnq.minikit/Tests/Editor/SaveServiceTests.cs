@@ -38,6 +38,52 @@ namespace MiniKit.Core.Tests
         }
 
         [Test]
+        public void Erase_WithAChangeWaiting_StartsNewNextTime()
+        {
+            SaveService save = Open();
+            SaveSection<Progress> progress = save.Open<Progress>("progress", 1);
+            for (int level = 2; level < 4; level++)
+            {
+                progress.Data.level = level;
+                progress.MarkDirty();
+                save.Flush();
+            }
+
+            progress.MarkDirty();
+            Assert.That(save.Erase(), Is.True);
+            save.Tick(10f);
+            save.Flush();
+
+            Assert.That(_store.Files, Is.Empty);
+            Assert.That(Open().Loaded, Is.EqualTo(SaveLoadResult.New));
+        }
+
+        [TestCase("game")]
+        [TestCase("game.bak")]
+        public void Erase_StoreRefuses_KeepsTheSaveAndKeepsSaving(string refused)
+        {
+            SaveService save = Open();
+            SaveSection<Progress> progress = save.Open<Progress>("progress", 1);
+            for (int level = 2; level < 4; level++)
+            {
+                progress.Data.level = level;
+                progress.MarkDirty();
+                save.Flush();
+            }
+
+            _store.BreakOnDelete.Add(refused);
+            Assert.That(save.Erase(), Is.False);
+            Assert.That(Open().Open<Progress>("progress", 1).Data.level, Is.EqualTo(3));
+
+            progress.Data.level = 4;
+            progress.MarkDirty();
+            Assert.That(save.Flush(), Is.True);
+
+            Assert.That(Open().Open<Progress>("progress", 1).Data.level, Is.EqualTo(4));
+            Assert.That(_store.Files, Contains.Key("game.bak"));
+        }
+
+        [Test]
         public void Flush_ThenReopen_GivesSameData()
         {
             SaveService save = Open();

@@ -1,7 +1,7 @@
 {
     "name": "MiniKit.Unity.Tests",
     "rootNamespace": "MiniKit.Unity.Tests",
-    "references": [ "MiniKit.Core", "MiniKit.Unity", "MiniKit.Core.Tests", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "references": [ "MiniKit.Core", "MiniKit.Unity", "MiniKit.Core.Tests", "UnityEngine.UI", "Unity.TextMeshPro", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
     "includePlatforms": [ "Editor" ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

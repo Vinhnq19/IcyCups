@@ -17,7 +17,7 @@ Source: `docs/ke-hoach-trien-khai.md` section 3. Change the plan first if this h
 | `IcyCups.Tests` | `Assets/Tests/EditMode` (Editor only) | Core, Meta, MiniKit | rules, replays, level data, text table |
 | `IcyCups.PlayTests` | `Assets/Tests/PlayMode` | none of the game, only the scene | the real scene from the player's side |
 | `MiniKit.Core` | `Packages/com.vinhnq.minikit/Runtime/Core` | nothing, `noEngineReferences: true` | save, file store, text, clock, random, state machine, screen order, easing; settings and popup order come in step K3 |
-| `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, later uGUI, TextMeshPro, Input System | `Kit`, `Tweens`, screens, web storage, `LeaveWatcher`; popups come in K3, audio in K4 |
+| `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, later uGUI, TextMeshPro, Input System | `Kit`, `Tweens`, screens, web storage, `LeaveWatcher`, `DebugPanel`; popups come in K3, audio in K4 |
 | `MiniKit.<Module>` | `Packages/com.vinhnq.minikit.<module>` | `MiniKit.Core`; Offers, Daily and Events also Economy; `noEngineReferences: true` | Economy, Levels, Offers, Daily, Events, Ads |
 
 MiniKit design: `docs/thiet-ke-bo-khung.md`. `MiniKit.Core` and part of `MiniKit.Unity` exist so far; of the game, only `IcyCups.View` with trial screens and `IcyCups.Tools`. Icy Cups does not use the Ads module.

@@ -99,6 +99,18 @@ namespace MiniKit.Core.Tests
         }
 
         [Test]
+        public void TryDelete_FileMissingFileOrMissingFolder_LeavesNothing()
+        {
+            Assert.That(_store.TryDelete("game"), Is.True, "no folder");
+            _store.TryWrite("game", "text");
+
+            Assert.That(_store.TryDelete("game"), Is.True);
+            Assert.That(_store.TryDelete("game"), Is.True, "no file");
+
+            Assert.That(_store.Read("game", out _), Is.EqualTo(SaveReadResult.Missing));
+        }
+
+        [Test]
         public void SaveService_OnRealFiles_KeepsDataAndRecoversFromADamagedFile()
         {
             Save(3);

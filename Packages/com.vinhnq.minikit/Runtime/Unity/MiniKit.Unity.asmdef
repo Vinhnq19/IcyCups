@@ -1,7 +1,7 @@
 {
     "name": "MiniKit.Unity",
     "rootNamespace": "MiniKit.Unity",
-    "references": [ "MiniKit.Core" ],
+    "references": [ "MiniKit.Core", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem" ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

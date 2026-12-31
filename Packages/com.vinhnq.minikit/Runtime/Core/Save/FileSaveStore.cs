@@ -63,6 +63,24 @@ namespace MiniKit.Core
             }
         }
 
+        public bool TryDelete(string name)
+        {
+            try
+            {
+                File.Delete(PathOf(name));
+                return true;
+            }
+            // No folder means no file. File.Delete already accepts a missing file.
+            catch (DirectoryNotFoundException)
+            {
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         private string PathOf(string name) => Path.Combine(_folder, name);
     }
 }

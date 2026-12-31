@@ -16,6 +16,7 @@ namespace MiniKit.Unity
 
         [DllImport("__Internal")] private static extern string MiniKitWeb_Read(string key);
         [DllImport("__Internal")] private static extern int MiniKitWeb_Write(string key, string text);
+        [DllImport("__Internal")] private static extern int MiniKitWeb_Delete(string key);
 
         public SaveReadResult Read(string name, out string text)
         {
@@ -29,6 +30,8 @@ namespace MiniKit.Unity
         }
 
         public bool TryWrite(string name, string text) => MiniKitWeb_Write(name, text) == 1;
+
+        public bool TryDelete(string name) => MiniKitWeb_Delete(name) == 1;
     }
 }
 #endif

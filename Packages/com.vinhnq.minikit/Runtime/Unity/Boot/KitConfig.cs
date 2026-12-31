@@ -10,8 +10,12 @@ namespace MiniKit.Unity
         [SerializeField, Min(0f)] private float _fadeOutSeconds = 0.18f;
         [SerializeField, Min(0f)] private float _fadeInSeconds = 0.25f;
 
+        [Tooltip("Phones run at a lower rate when nothing is asked for. Browsers and the Editor choose their own.")]
+        [SerializeField, Min(1)] private int _phoneFramesPerSecond = 60;
+
         public string SaveName => _saveName;
         public float FadeOutSeconds => _fadeOutSeconds;
         public float FadeInSeconds => _fadeInSeconds;
+        public int PhoneFramesPerSecond => _phoneFramesPerSecond;
     }
 }

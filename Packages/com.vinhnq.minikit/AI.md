@@ -57,6 +57,7 @@ Score again: <when>
 - Do not add a `Services` locator, an `EventBus` or singletons, even if another guide suggests them. Events belong to the class that raises them.
 - One update: `GameRoot.Update` calls `Kit.Tick`. A service that needs time gets a `Tick(float)` there, not its own `Update` or a coroutine.
 - Only `GameRoot` holds the whole kit. Every other class receives the interfaces it uses.
+- To see frame rate and garbage on a device, open the debug panel (`?debug`, three fingers for a second, or F1). `Kit` asks phones for the rate in `KitConfig`; without that they usually run at 30.
 - MiniKit never names anything from a game and never references a game assembly.
 - `Runtime/Core` and the modules stay free of `UnityEngine`.
 - Time comes from `IClock`, storage from `ISaveStore`. A save section has one owner, a unique key and a version; changing its data class means a new version and an upgrade step.

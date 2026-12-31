@@ -11,6 +11,8 @@ namespace MiniKit.Core.Tests
         /// <summary>Writing these names fails and leaves half of the text behind, like a phone dying mid-write.</summary>
         public readonly HashSet<string> BreakOnWrite = new HashSet<string>();
 
+        public readonly HashSet<string> BreakOnDelete = new HashSet<string>();
+
         /// <summary>How many more reads of a name fail before it works again.</summary>
         public readonly Dictionary<string, int> FailedReads = new Dictionary<string, int>();
 
@@ -32,6 +34,13 @@ namespace MiniKit.Core.Tests
             bool works = !BreakOnWrite.Contains(name);
             Files[name] = works ? text : text.Substring(0, text.Length / 2);
             return works;
+        }
+
+        public bool TryDelete(string name)
+        {
+            if (BreakOnDelete.Contains(name)) return false;
+            Files.Remove(name);
+            return true;
         }
     }
 }

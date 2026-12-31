@@ -23,6 +23,15 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  MiniKitWeb_Delete: function (keyPointer) {
+    try {
+      window.localStorage.removeItem(UTF8ToString(keyPointer));
+      return 1;
+    } catch (error) {
+      return 0;
+    }
+  },
+
   // Phones can kill a hidden page without another word, so hiding is the last safe moment to save.
   MiniKitWeb_ListenForHide: function (objectPointer, methodPointer) {
     var objectName = UTF8ToString(objectPointer);

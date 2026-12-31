@@ -19,5 +19,8 @@ namespace MiniKit.Core
 
         /// <summary>False when the write did not work. The old text may be damaged then.</summary>
         bool TryWrite(string name, string text);
+
+        /// <summary>True when nothing is left under that name, also when there was nothing to begin with.</summary>
+        bool TryDelete(string name);
     }
 }

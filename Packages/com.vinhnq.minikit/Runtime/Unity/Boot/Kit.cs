@@ -17,6 +17,9 @@ namespace MiniKit.Unity
         private readonly SaveService _save;
         private readonly ScreenFlow _screens;
         private readonly LeaveWatcher _leaveWatcher;
+        private readonly DebugRequest _debugRequest = new DebugRequest();
+
+        private DebugPanel _debugPanel;
 
         private Kit(KitConfig config, KitSceneRefs refs, ISaveStore store)
         {
@@ -26,6 +29,7 @@ namespace MiniKit.Unity
             _screens = new ScreenFlow(refs.Fader, config.FadeOutSeconds, config.FadeInSeconds, Debug.LogException);
             _leaveWatcher = refs.LeaveWatcher;
             _leaveWatcher.Leaving += SaveNow;
+            if (DebugRequest.WantedAtStart) ToggleDebugPanel();
         }
 
         public IClock Clock { get; }
@@ -42,6 +46,7 @@ namespace MiniKit.Unity
             if (refs == null) throw new ArgumentNullException(nameof(refs));
             if (refs.Fader == null) throw new ArgumentNullException(nameof(refs), "The scene has no Fader set.");
             if (refs.LeaveWatcher == null) throw new ArgumentNullException(nameof(refs), "The scene has no LeaveWatcher set.");
+            AskForFrameRate(config.PhoneFramesPerSecond);
             return new Kit(config, refs, store ?? PlatformStore());
         }
 
@@ -52,12 +57,27 @@ namespace MiniKit.Unity
             float motionStep = Mathf.Min(deltaSeconds, LongestMotionStepSeconds);
             Tweens.Tick(motionStep);
             _screens.Tick(motionStep);
+            if (_debugRequest.Tick(deltaSeconds)) ToggleDebugPanel();
+            if (_debugPanel != null) _debugPanel.Tick(deltaSeconds);
         }
 
         public void Dispose()
         {
             _leaveWatcher.Leaving -= SaveNow;
             SaveNow();
+        }
+
+        private void ToggleDebugPanel()
+        {
+            if (_debugPanel == null) _debugPanel = DebugPanel.Create(_save.Erase);
+            else _debugPanel.Toggle();
+        }
+
+        private static void AskForFrameRate(int wished)
+        {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            Application.targetFrameRate = FrameRate.For(Screen.currentResolution.refreshRateRatio.value, wished);
+#endif
         }
 
         private void SaveNow() => _save.Flush();

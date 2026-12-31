@@ -26,6 +26,7 @@ namespace MiniKit.Core
         private float _untilWrite;
         private bool _dirty;
         private bool _failing;
+        private bool _erased;
 
         /// <param name="name">Must be unique to the game: on itch.io several games can share one browser storage.</param>
         public SaveService(ISaveStore store, ISaveCodec codec, string name, Action<string> warn = null)
@@ -83,14 +84,14 @@ namespace MiniKit.Core
         /// <summary>Call once per frame.</summary>
         public void Tick(float deltaSeconds)
         {
-            if (!_dirty) return;
+            if (!_dirty || _erased) return;
             _untilWrite -= deltaSeconds;
             if (_untilWrite <= 0f) Flush();
         }
 
         public bool Flush()
         {
-            if (!_dirty) return true;
+            if (!_dirty || _erased) return true;
 
             string problem = EncodeChanges();
             if (!TryWriteFile()) problem = "it could not be written";
@@ -104,6 +105,19 @@ namespace MiniKit.Core
 
             _dirty = false;
             _failing = false;
+            return true;
+        }
+
+        /// <summary>
+        /// Deletes the save and its backup. After that nothing is written, because the open sections still hold
+        /// the old data: the game has to start again. False when it did not work, and the game can go on.
+        /// </summary>
+        public bool Erase()
+        {
+            if (!_store.TryDelete(BackupName)) return false;
+            _backupIsCurrent = false;
+            if (!_store.TryDelete(_name)) return false;
+            _erased = true;
             return true;
         }
 
