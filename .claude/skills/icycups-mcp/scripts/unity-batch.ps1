@@ -5,7 +5,7 @@
   powershell -ExecutionPolicy Bypass -File .claude/skills/icycups-mcp/scripts/unity-batch.ps1 -Mode editmode
 #>
 param(
-    [ValidateSet('compile', 'editmode', 'playmode', 'web', 'android')][string]$Mode = 'compile',
+    [ValidateSet('compile', 'editmode', 'playmode', 'web', 'android', 'web-dev', 'android-dev')][string]$Mode = 'compile',
     [string]$Filter
 )
 $ErrorActionPreference = 'Stop'
@@ -45,7 +45,10 @@ $results = Join-Path $logs "icycups-$Mode.xml"
 Remove-Item $log, $results -ErrorAction SilentlyContinue
 
 $unityArgs = "-batchmode -nographics -projectPath `"$root`" -logFile `"$log`""
-$builds = @{ web = 'WebGL', 'Web'; android = 'Android', 'Android' }
+$builds = @{
+    'web' = 'WebGL', 'Web'; 'web-dev' = 'WebGL', 'WebDevelopment'
+    'android' = 'Android', 'Android'; 'android-dev' = 'Android', 'AndroidDevelopment'
+}
 if ($Mode -eq 'compile') { $unityArgs += ' -quit' }
 elseif ($builds.ContainsKey($Mode)) {
     $target, $method = $builds[$Mode]

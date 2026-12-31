@@ -15,29 +15,42 @@ namespace IcyCups.Tools
     {
         private static readonly string[] Scenes = { "Assets/Scenes/Main.unity" };
 
-        public static void Web()
+        // Slower than a normal build. The Profiler of the open Editor connects to it by itself.
+        private const BuildOptions ForProfiler = BuildOptions.Development | BuildOptions.ConnectWithProfiler;
+
+        public static void Web() => BuildWeb("Build/Web", BuildOptions.None);
+
+        public static void WebDevelopment() => BuildWeb("Build/WebDevelopment", ForProfiler);
+
+        public static void Android() => BuildAndroid("Build/Android", "IcyCups.apk", BuildOptions.None);
+
+        public static void AndroidDevelopment() =>
+            BuildAndroid("Build/AndroidDevelopment", "IcyCups-development.apk", ForProfiler);
+
+        private static void BuildWeb(string folder, BuildOptions options)
         {
             // GitHub Pages does not say that a file is compressed, so the page has to unpack it by itself.
             PlayerSettings.WebGL.decompressionFallback = true;
             // A browser may keep old files for a while. New names keep it from mixing two builds.
             PlayerSettings.WebGL.nameFilesAsHashes = true;
             PlayerSettings.WebGL.template = "PROJECT:IcyCups";
-            Build(BuildTarget.WebGL, Output("Build/Web"));
+            Build(BuildTarget.WebGL, Output(folder), options);
         }
 
-        public static void Android()
+        private static void BuildAndroid(string folder, string file, BuildOptions options)
         {
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             EditorUserBuildSettings.buildAppBundle = false;
-            Build(BuildTarget.Android, Path.Combine(Output("Build/Android"), "IcyCups.apk"));
+            Build(BuildTarget.Android, Path.Combine(Output(folder), file), options);
         }
 
-        private static void Build(BuildTarget target, string path)
+        private static void Build(BuildTarget target, string path, BuildOptions options)
         {
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = Scenes, target = target, targetGroup = BuildPipeline.GetBuildTargetGroup(target), locationPathName = path
+                scenes = Scenes, target = target, targetGroup = BuildPipeline.GetBuildTargetGroup(target),
+                locationPathName = path, options = options
             });
             BuildSummary summary = report.summary;
             Debug.Log($"[build] {target} {summary.result}, {summary.totalErrors} errors, {summary.totalTime.TotalSeconds:0} s, {path}");
