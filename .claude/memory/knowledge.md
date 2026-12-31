@@ -47,6 +47,12 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 - Nếu vi phạm: đi tối ưu một lỗi không có thật.
 - Nguồn: đo ngày 31/12/2026.
 
+### Đo FPS và tìm chỗ chậm
+- Luật: số FPS lấy ở bản thường qua bảng debug (`?debug`, ba ngón một giây, F1). Bản `web-dev`, `android-dev` chỉ để nối Profiler.
+- Vì sao: bản Development chậm hơn. Bản web thường không đo được rác bộ nhớ, bản Development thì đo được (thử 31/12/2026).
+- Bẫy: Android mặc định thường chạy 30 FPS; `Kit` xin tốc độ qua `FrameRate.For`, vì xin 60 trên màn 90 Hz bị làm tròn xuống 45.
+- Nguồn: tài liệu `Application.targetFrameRate`; đo qua `adb` trên Oppo A78 ngày 31/12/2026 thấy APK chạy 60 FPS. Số đo ở `docs/benchmark.md`.
+
 ### Bẫy: tạo asset trước `EditorSceneManager.NewScene` thì mất tham chiếu
 - Luật: trong script Editor, mở scene mới trước, tạo `ScriptableObject` sau.
 - Vì sao: mở scene mới làm Unity gỡ asset chưa ai dùng khỏi bộ nhớ, ô trong scene thành trống mà không báo lỗi.

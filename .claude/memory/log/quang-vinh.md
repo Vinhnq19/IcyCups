@@ -1,5 +1,12 @@
 # Nhật ký: Quang Vinh
 
+## 2026-12-31 · feat/minikit-k2 (bảng FPS)
+- Đã làm: `DebugPanel`, `FrameStats`, `FrameRate`, xóa file lưu (`SaveService.Erase`), lệnh build `web-dev` và `android-dev`; đăng bản web 3 có `?debug`.
+- Verify: `dotnet test` 118/118, EditMode 149/149, PlayMode 2/2; bảng và nút xóa chạy trên web.
+- Verify thêm: Oppo A78 chạy web 90 FPS (người dùng đọc), APK 60 FPS (đo qua `adb`). Đã xóa `SampleScene`, `Readme.asset`, `TutorialInfo`.
+- Chưa verify: ba ngón tay, file lưu trên APK sau khi tắt hẳn app, nối Profiler với Editor.
+- Tiếp theo: mốc 1, chờ người dùng bảo.
+
 ## 2026-12-31 · feat/minikit-k2
 - Đã làm: K2 của MiniKit (`Kit`, `ScreenFlow`, `Tweens`, lưu ra file và `localStorage`), `GameRoot` với hai màn thử, lệnh build web và Android, bản web trên GitHub Pages. Sửa 6 lỗi reviewer nêu.
 - Verify: `dotnet test` 103/103, EditMode 124/124, PlayMode 2/2. Trên web thật: lưu, đổi màn, file hỏng, bị chặn lưu, đăng bản mới vẫn giữ số.

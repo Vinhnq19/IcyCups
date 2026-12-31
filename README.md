@@ -2,9 +2,35 @@
 
 Game puzzle xếp ly hứng đá bào, làm bằng Unity cho web và Android.
 
+**Chạy thử bản web:** https://vinhnq19.github.io/IcyCups/. Thêm `?debug` vào cuối địa chỉ để xem FPS.
+
+Hiện mới có bộ khung MiniKit (lưu game, đổi màn hình, chuyển động, bảng FPS) với hai màn thử. Luật chơi chưa có.
+
 - Tình hình dự án: [DOC-TRUOC.md](DOC-TRUOC.md)
 - Kế hoạch bản Unity: [docs/ke-hoach-trien-khai.md](docs/ke-hoach-trien-khai.md)
 - Bộ AI kit: [.claude/README.md](.claude/README.md)
+
+## Chỗ nào có gì
+
+| Thư mục | Có gì |
+|---|---|
+| `Packages/com.vinhnq.minikit` | MiniKit, bộ khung tự viết để dùng lại cho game khác. `Runtime/Core` là C# thuần, không gọi Unity |
+| `Assets/Scripts/View` | Phần của game. Bắt đầu đọc từ `GameRoot.cs` |
+| `Assets/Scripts/Tools` | Lệnh build web và Android |
+
+## Chạy test và build
+
+Đóng Unity trước, trừ lệnh đầu.
+
+```powershell
+dotnet test "Packages/com.vinhnq.minikit/Tests/Dotnet~/MiniKit.Core.Tests.csproj"
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .claude/skills/icycups-mcp/scripts/unity-batch.ps1 -Mode editmode
+```
+
+Thay `editmode` bằng `playmode`, `web`, `android`, `web-dev` hoặc `android-dev`. Bản build nằm trong `Build/`.
 
 ## Cài máy lần đầu
 
