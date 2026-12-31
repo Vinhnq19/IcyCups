@@ -19,27 +19,34 @@
       <div id="message">Icy Cups</div>
       <div id="track"><div id="bar"></div></div>
     </div>
-    <script src="Build/1afccccc677a19dc26c2c821a040f9dc.loader.js"></script>
+    <script>
+      // A browser can hold an old copy of this page whose game files are gone, so the way out is to reload.
+      function showError(text) {
+        var message = document.getElementById('message');
+        if (message) message.textContent = 'The game could not start. Please reload the page. (' + text + ')';
+      }
+    </script>
+    <script src="Build/e95e5d996d4830be0c202fa9a97cd04b.loader.js" onerror="showError('loader missing')"></script>
     <script>
       var bar = document.getElementById('bar');
-      createUnityInstance(document.getElementById('game'), {
+      if (window.createUnityInstance) createUnityInstance(document.getElementById('game'), {
         arguments: [],
-        dataUrl: 'Build/f0ca6eaac7d9725139407e5985a80715.data.unityweb',
-        frameworkUrl: 'Build/d8a69fbdeb0755371da8dbf3a36bc13a.framework.js.unityweb',
-        codeUrl: 'Build/e85fef4eac2ee9abd3636f63504c5cd3.wasm.unityweb',
+        dataUrl: 'Build/299b485acdd367f11e5a5bd22203a623.data.unityweb',
+        frameworkUrl: 'Build/3530aa23a8563973f8de7f11cd962bde.framework.js.unityweb',
+        codeUrl: 'Build/4132ff17ee30ebb1ae29b2dd8e2e678e.wasm.unityweb',
         streamingAssetsUrl: 'StreamingAssets',
         companyName: "Bitjutsu",
         productName: "Icy Cups",
         productVersion: "0.1.0",
+        // Unity reports a file that failed to load here, not through the promise.
+        showBanner: function (text, type) { if (type === 'error') showError(text); },
         // Phones report up to 4; above 2 the picture looks the same and costs far more to draw.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
       }, function (progress) {
         bar.style.width = Math.round(progress * 100) + '%';
       }).then(function () {
         document.getElementById('loading').remove();
-      }).catch(function (error) {
-        document.getElementById('message').textContent = 'The game could not start: ' + error;
-      });
+      }).catch(showError);
     </script>
   </body>
 </html>
