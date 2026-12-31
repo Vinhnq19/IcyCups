@@ -15,11 +15,12 @@ Source: `docs/ke-hoach-trien-khai.md` section 3. Change the plan first if this h
 | `IcyCups.View` | `Assets/Scripts/View` | Core, Meta, all of MiniKit | grains, cups, belt, HUD, panels, effects, `GameRoot` |
 | `IcyCups.Tools` | `Assets/Scripts/Tools` (Editor only) | all | picture import, level editor, bots, difficulty report |
 | `IcyCups.Tests` | `Assets/Tests/EditMode` (Editor only) | Core, Meta, MiniKit | rules, replays, level data, text table |
-| `MiniKit.Core` | `Packages/com.vinhnq.minikit/Runtime/Core` | nothing, `noEngineReferences: true` | save, text, clock, random, state machine; settings and popup order come in step K3 |
-| `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, uGUI, TextMeshPro, Input System | audio, popups, screens, motion, save stores |
+| `IcyCups.PlayTests` | `Assets/Tests/PlayMode` | none of the game, only the scene | the real scene from the player's side |
+| `MiniKit.Core` | `Packages/com.vinhnq.minikit/Runtime/Core` | nothing, `noEngineReferences: true` | save, file store, text, clock, random, state machine, screen order, easing; settings and popup order come in step K3 |
+| `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, later uGUI, TextMeshPro, Input System | `Kit`, `Tweens`, screens, web storage, `LeaveWatcher`; popups come in K3, audio in K4 |
 | `MiniKit.<Module>` | `Packages/com.vinhnq.minikit.<module>` | `MiniKit.Core`; Offers, Daily and Events also Economy; `noEngineReferences: true` | Economy, Levels, Offers, Daily, Events, Ads |
 
-MiniKit design: `docs/thiet-ke-bo-khung.md`. Only `MiniKit.Core` exists so far. Icy Cups does not use the Ads module.
+MiniKit design: `docs/thiet-ke-bo-khung.md`. `MiniKit.Core` and part of `MiniKit.Unity` exist so far; of the game, only `IcyCups.View` with trial screens and `IcyCups.Tools`. Icy Cups does not use the Ads module.
 
 - Only `GameRoot` holds the `Kit` object. Every other class receives just the interfaces it needs.
 - MiniKit never mentions ice, cups or belts, and never references an `IcyCups.*` assembly. Modules take their numbers from the game.

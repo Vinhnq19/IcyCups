@@ -1,0 +1,14 @@
+{
+    "name": "MiniKit.Unity",
+    "rootNamespace": "MiniKit.Unity",
+    "references": [ "MiniKit.Core" ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

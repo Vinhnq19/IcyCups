@@ -9,7 +9,7 @@ Match the game's plan against this table. Say which modules to take, which to sk
 
 | Module | Take it when the plan has | Status |
 |---|---|---|
-| base (`com.vinhnq.minikit`) | always | Core exists; the Unity part does not yet |
+| base (`com.vinhnq.minikit`) | always | Core; `Kit`, screens, tweens and save stores in Unity. No popups, settings or audio yet |
 | `.economy` | coins, lives, or items the player owns | not written |
 | `.levels` | an ordered list of levels, or features unlocked by level | not written |
 | `.offers` | a shop, or a reward for skipping or watching something | not written |
@@ -55,6 +55,7 @@ Score again: <when>
 ## 4. Rules when writing code with MiniKit
 
 - Do not add a `Services` locator, an `EventBus` or singletons, even if another guide suggests them. Events belong to the class that raises them.
+- One update: `GameRoot.Update` calls `Kit.Tick`. A service that needs time gets a `Tick(float)` there, not its own `Update` or a coroutine.
 - Only `GameRoot` holds the whole kit. Every other class receives the interfaces it uses.
 - MiniKit never names anything from a game and never references a game assembly.
 - `Runtime/Core` and the modules stay free of `UnityEngine`.
