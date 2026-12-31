@@ -1,9 +1,9 @@
 # Tổng quan
 
 - **Mục đích:** học làm trọn một game puzzle, đăng itch.io, đưa vào CV xin việc Unity Developer. Người dùng quyết định và học; AI viết code và giải thích.
-- **Nền tảng:** web trên itch và Android. Không có hạn chót.
-- **Tình trạng (31/12/2026):** luật, 9 màn và UI đã thử trên bản HTML nằm ngoài repo này. Project Unity mới có tranh, dữ liệu màn, chữ và tài liệu, chưa có code. `DOC-TRUOC.md` ghi bản Unity chờ người dùng bảo mới làm.
-- **Mốc:** 0 đến 9, ở mục 10 của `docs/ke-hoach-trien-khai.md`. Bản đầu lên itch ở mốc 5. Kế hoạch dự kiến công khai mã nguồn từ mốc đó.
+- **Nền tảng:** web và Android. Bản web chơi được: https://vinhnq19.github.io/IcyCups/, trang itch để trình bày. Không có hạn chót.
+- **Tình trạng (31/12/2026):** luật, 9 màn và UI đã thử trên bản HTML nằm ngoài repo này. Bản Unity xong K1 và K2 của MiniKit: lưu game, đổi màn hình, chuyển động, bản web và APK, với hai màn thử. Chưa có luật chơi. Bước kế là mốc 1 (hạt đá), chờ người dùng bảo.
+- **Mốc:** 0 đến 9, ở mục 10 của `docs/ke-hoach-trien-khai.md`. Bản đầu công khai ở mốc 5. Kế hoạch dự kiến công khai mã nguồn từ mốc đó.
 
 ## Tài liệu nào cho việc nào
 
@@ -16,6 +16,7 @@
 | Từng màn: tranh, độ khó, ý đồ | `docs/ke-hoach-50-man.md` |
 | Số đo bản gốc | `docs/du-lieu-sand-loop.md` |
 | Bộ khung dùng chung MiniKit (đã duyệt) | `docs/thiet-ke-bo-khung.md` |
+| Đọc hiểu code đã viết, tự kiểm tra | `docs/hoc/minikit-k1.md`, `docs/hoc/minikit-k2.md` |
 | Kiến thức quảng cáo để phỏng vấn | `docs/hoc/quang-cao.md` |
 | Lý do đã chọn, câu hỏi phỏng vấn | `docs/hoi-dap.md` |
 

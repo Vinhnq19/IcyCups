@@ -1,5 +1,12 @@
 # Nhật ký: Quang Vinh
 
+## 2026-12-31 · feat/minikit-k2
+- Đã làm: K2 của MiniKit (`Kit`, `ScreenFlow`, `Tweens`, lưu ra file và `localStorage`), `GameRoot` với hai màn thử, lệnh build web và Android, bản web trên GitHub Pages. Sửa 6 lỗi reviewer nêu.
+- Verify: `dotnet test` 103/103, EditMode 124/124, PlayMode 2/2. Trên web thật: lưu, đổi màn, file hỏng, bị chặn lưu, đăng bản mới vẫn giữ số.
+- Chưa verify: APK trên điện thoại, FPS thật, Safari, chạm thật trên điện thoại.
+- Lưu ý: `docs/` và `DOC-TRUOC.md` vẫn cố ý chưa commit. Nhánh code chưa push, chỉ `gh-pages` đã push.
+- Tiếp theo: người dùng thử theo `docs/hoc/minikit-k2.md`, rồi mốc 1.
+
 ## 2026-12-31 · feat/minikit-k1
 - Đã làm: K1, phần lõi MiniKit (đồng hồ, số ngẫu nhiên, state machine, lưu game, bảng chữ), `AI.md`, `strings.csv`. Sửa các lỗi reviewer tìm ra, có hai lỗi mất dữ liệu.
 - Verify: `dotnet test` 68/68, Unity EditMode 71/71, `check_kit.py` OK. Chưa verify: bản web, Android, chỗ lưu thật.

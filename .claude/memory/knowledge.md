@@ -28,11 +28,29 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 - Vì sao: coi lỗi đọc là người chơi mới thì lần ghi sau đè mất tiến trình.
 - Nếu vi phạm: người chơi mất dữ liệu mà không có cảnh báo.
 - Nguồn: reviewer soát nhánh K1 ngày 31/12/2026, đã tái hiện bằng test trong `SaveDamageTests`.
-- Phạm vi: mọi lớp chạy `ISaveStore`, trước mắt là `FileSaveStore` và `WebSaveStore` ở K2.
+- Phạm vi: mọi lớp chạy `ISaveStore`, hiện có `FileSaveStore` và `WebSaveStore`.
 
-### Còn phải thử ở K2 trên bản web
-- `webGLExceptionSupport` đang là 1: lỗi null trong bước nâng cấp file lưu có thể không vào `catch`. Chưa thử.
-- Hai tab cùng mở game thì tab ghi sau đè tab trước. Chưa xử lý.
+### Bản web: đã đo và còn hở
+- `webGLExceptionSupport` 1 là đủ: lỗi null trong bước nâng cấp file lưu có vào `catch`, ngăn bị khóa đúng (thử bằng bản build riêng, 31/12/2026).
+- Lưu còn nguyên sau khi đăng bản mới lên GitHub Pages (thử 31/12/2026). Itch chưa thử; đặt bản chơi được lên đó thì phải thử lại.
+- Hai tab cùng mở game thì tab ghi sau đè tab trước. Chưa xử lý, xem lại trước mốc 5.
+
+### Bản chơi được ở GitHub Pages, itch để trình bày
+- Luật: đẩy nội dung `Build/Web` cùng file `.nojekyll` lên nhánh `gh-pages`. Người dùng chọn ngày 31/12/2026.
+- Vì sao: địa chỉ cố định nên file lưu không mất; link chơi ngay cho nhà tuyển dụng.
+- Lưu ý: trang được trình duyệt giữ 10 phút (`max-age=600`), nên tên file game có mã hash.
+- Nguồn: người dùng, và `curl -I` trang thật.
+
+### Bẫy: khung trình duyệt của AI làm game WebGL chỉ còn 1 đến 2 FPS khi bị ẩn
+- Luật: không lấy FPS đo ở đó làm số liệu; so với một trang WebGL trống trước khi kết luận game chậm.
+- Vì sao: trang WebGL không có Unity cũng bị ghìm 1.000 ms mỗi khung.
+- Nếu vi phạm: đi tối ưu một lỗi không có thật.
+- Nguồn: đo ngày 31/12/2026.
+
+### Bẫy: tạo asset trước `EditorSceneManager.NewScene` thì mất tham chiếu
+- Luật: trong script Editor, mở scene mới trước, tạo `ScriptableObject` sau.
+- Vì sao: mở scene mới làm Unity gỡ asset chưa ai dùng khỏi bộ nhớ, ô trong scene thành trống mà không báo lỗi.
+- Nguồn: test PlayMode của K2 bắt được.
 
 ## Còn lệch, chưa ai chốt
 
