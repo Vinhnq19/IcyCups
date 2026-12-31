@@ -133,7 +133,7 @@ Phần phân tích game gốc, gồm tám đòn bẩy nhắc tới bên dưới,
 
 Mục tiêu độ khó, đo bằng bot, lần thử đầu, không trợ giúp:
 
-Thang độ khó 1–10 và tỷ lệ thắng mục tiêu của từng màn nằm ở [ke-hoach-50-man.md](ke-hoach-50-man.md).
+Thang độ khó 1–10 và tỷ lệ thắng mục tiêu của từng màn nằm trong kế hoạch 50 màn (giữ riêng, không có trong repo).
 
 Số này là điểm khởi đầu, chỉnh lại sau khi có người chơi thử.
 
@@ -233,7 +233,7 @@ Trên web, game giữ khung dọc 9:19,5 ở giữa. Trang chủ có nút **"Dà
 
 ## 11. Năm mươi màn
 
-Danh sách tranh, độ khó, ý đồ và mốc mở luật nằm ở [ke-hoach-50-man.md](ke-hoach-50-man.md). Mỗi vật cản có một màn dạy, một màn luyện, rồi mới trộn. Đá tan đặt sớm ở màn 13 để người xem gặp cơ chế riêng trước khi thoát.
+Danh sách tranh, độ khó, ý đồ và mốc mở luật nằm trong kế hoạch 50 màn. Mỗi vật cản có một màn dạy, một màn luyện, rồi mới trộn. Đá tan đặt sớm ở màn 13 để người xem gặp cơ chế riêng trước khi thoát.
 
 ## 12. Kỹ thuật
 

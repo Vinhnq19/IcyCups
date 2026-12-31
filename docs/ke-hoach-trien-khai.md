@@ -33,7 +33,7 @@ Mở `prototype/da-bao.html` (ngoài repo này) là chơi được, không cần
 | Lưới hạt bằng số nguyên, chạy lại y hệt | 21 bài test qua, gồm lời giải của cả 9 màn |
 | Chỉ duyệt cột đang động | 0,05 ms mỗi nhịp, so với 0,20 ms khi duyệt cả lưới (Node, máy của m) |
 | Dung tích bằng nhau | Tranh gốc giữ nguyên, chỉ nhích đường viền ở cỡ hạt, 0,3–5,8% lượng đá mỗi tranh |
-| Bot đo độ khó | Số từng màn ở mục 8 của [ke-hoach-50-man.md](ke-hoach-50-man.md) |
+| Bot đo độ khó | Số từng màn ở mục 8 của kế hoạch 50 màn (giữ riêng, không có trong repo) |
 | Nút Bỏ qua | Bấm hai lần liền chỉ thưởng một lần |
 
 Khi sang Unity, `src/engine.js` là bản mẫu để viết lại bằng C#, và chín bản ghi lời giải trong `levels/levels.json` dùng để so kết quả hai bên. Tiếng trong bản thử là tổng hợp bằng code; bản Unity vẫn dùng mẫu CC0 như m đã chọn. Cảm giác tay và âm thanh **chưa ai chơi thử ngoài máy**, nên các số ở mục 6 vẫn chờ m.
@@ -257,7 +257,7 @@ Mỗi màn có một câu ý đồ viết **trước** khi xếp lưới. Bot ch
 
 ### Danh sách màn
 
-Tranh, độ khó và ý đồ của cả 50 màn nằm ở [ke-hoach-50-man.md](ke-hoach-50-man.md).
+Tranh, độ khó và ý đồ của cả 50 màn nằm trong một kế hoạch riêng, không có trong repo.
 
 ## 9. Test và hiệu năng
 
