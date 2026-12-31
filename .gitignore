@@ -139,3 +139,11 @@ crashlytics-build.properties
 
 # AI kit, machine-local
 CLAUDE.local.md
+
+# MiniKit tests that run outside Unity
+!/Packages/com.vinhnq.minikit*/Tests/Dotnet~/*.csproj
+/Packages/com.vinhnq.minikit*/Tests/Dotnet~/[Bb]in/
+/Packages/com.vinhnq.minikit*/Tests/Dotnet~/[Oo]bj/
+
+# Diagrams made on this machine
+/.archify/
