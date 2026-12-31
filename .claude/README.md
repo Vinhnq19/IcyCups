@@ -8,7 +8,7 @@ Claude Code tự đọc thư mục này. Antigravity, Codex và các agent khác
 |---|---|
 | `CLAUDE.md` | Luật chung, nạp ở mọi phiên |
 | `rules/` | Luật riêng, chỉ nạp khi đụng đúng loại file |
-| `skills/` | 13 quy trình `icycups-*` |
+| `skills/` | 10 quy trình `icycups-*` |
 | `agents/` | `icycups-explorer` tìm kiếm, `icycups-reviewer` soát diff |
 | `hooks/session_start.py` | Đầu phiên đưa nhánh, mục lục memory và log gần nhất vào |
 | `hooks/skill_router.py` | Gợi ý skill hợp với câu vừa gõ |

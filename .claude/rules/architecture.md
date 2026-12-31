@@ -10,19 +10,23 @@ Source: `docs/ke-hoach-trien-khai.md` section 3. Change the plan first if this h
 
 | Assembly | Folder | May reference | Holds |
 |---|---|---|---|
-| `DaBao.Core` | `Assets/Scripts/Core` | nothing, `noEngineReferences: true` | IceGrid, CupBoard, Belt, Obstacles, GameSession, Rng, Replay |
-| `DaBao.Meta` | `Assets/Scripts/Meta` | Core, Services | Wallet, Lives, Boosters, Rewards, Progress |
-| `DaBao.Services` | `Assets/Scripts/Services` | Core | IRewardGate, IStore, IClock, ISaveStore, IGameLog |
-| `DaBao.View` | `Assets/Scripts/View` | Core, Meta, Services | grains, cups, belt, HUD, panels, audio, effects, `GameRoot` |
-| `DaBao.Tools` | `Assets/Scripts/Tools` (Editor only) | all | picture import, level editor, bots, difficulty report |
-| `DaBao.Tests` | `Assets/Tests/EditMode` (Editor only) | Core, Meta, Services | rules, replays, level data, economy |
+| `IcyCups.Core` | `Assets/Scripts/Core` | nothing, not even MiniKit, `noEngineReferences: true` | IceGrid, CupBoard, Belt, Obstacles, GameSession, Rng, Replay |
+| `IcyCups.Meta` | `Assets/Scripts/Meta` | Core, `MiniKit.Core`, pure MiniKit modules; `noEngineReferences: true` | reward per difficulty, orders, rivals, IGameLog |
+| `IcyCups.View` | `Assets/Scripts/View` | Core, Meta, all of MiniKit | grains, cups, belt, HUD, panels, effects, `GameRoot` |
+| `IcyCups.Tools` | `Assets/Scripts/Tools` (Editor only) | all | picture import, level editor, bots, difficulty report |
+| `IcyCups.Tests` | `Assets/Tests/EditMode` (Editor only) | Core, Meta, MiniKit | rules, replays, level data, text table |
+| `MiniKit.Core` | `Packages/com.vinhnq.minikit/Runtime/Core` | nothing, `noEngineReferences: true` | save, settings, text, clock, random, state machine, popup order |
+| `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, uGUI, TextMeshPro, Input System | audio, popups, screens, motion, save stores |
+| `MiniKit.<Module>` | `Packages/com.vinhnq.minikit.<module>` | `MiniKit.Core`; Offers, Daily and Events also Economy; `noEngineReferences: true` | Economy, Levels, Offers, Daily, Events, Ads |
 
-The assembly list comes from the plan. The folders and the reference column were chosen with this kit; no code exists yet.
+MiniKit design: `docs/thiet-ke-bo-khung.md`. No code exists yet. Icy Cups does not use the Ads module.
 
+- Only `GameRoot` holds the `Kit` object. Every other class receives just the interfaces it needs.
+- MiniKit never mentions ice, cups or belts, and never references an `IcyCups.*` assembly. Modules take their numbers from the game.
 - Data flows one way. A tap becomes `PlayerCommand(tick, cell)`, `GameSession.Step()` applies it, View reads the grid and the event list. View never changes rules or state.
 - Core runs at 60 fixed ticks per second on integers only. No `float`, `System.Random`, wall clock, or iteration over unordered collections: the same seed and commands must give the same state hash on web, Android and desktop.
-- Events are structs in a reused array. No global event bus, no service locator, no DI container: `GameRoot` wires everything in one readable file.
+- Events are structs in a reused array. No global event bus, no service locator, no DI container: `GameRoot` wires everything in one readable file. At the start of a milestone score the four signs in section 10 of the MiniKit design; with two or more, propose VContainer and let the user decide.
 - Slow or disabled effects must not change a game's result.
 - `GameSession` is a state machine (Waiting, Playing, Stuck, Won, Lost). No scattered flags.
-- Ads, storage, time and logging go through the interfaces in Services. The demo uses `SkipAdGate`.
+- Rewards, storage and time go through MiniKit's `IRewardGate`, `ISaveStore` and `IClock`; the balance log goes through `IGameLog` in Meta. Icy Cups uses `SkipGate`, never real ads.
 - Save files carry a version number and an upgrade step.

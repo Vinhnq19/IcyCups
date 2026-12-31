@@ -12,7 +12,8 @@ Read `.claude/rules/architecture.md` first. It holds the assembly table and the 
 |---|---|
 | Does it change who wins, or what a replay produces? | Core |
 | Does it concern coins, lives, rewards or progress between games? | Meta |
-| Does it reach outside: storage, ads, clock, log? | Interface in Services, implementation in View |
+| Would a game without ice and cups need it too? | MiniKit, base or module (`docs/thiet-ke-bo-khung.md`) |
+| Does it reach outside: storage, rewards, clock? | MiniKit's interface, chosen in `GameRoot` |
 | Does the player see, hear or feel it? | View |
 | Does only the developer use it? | Tools |
 
@@ -24,4 +25,4 @@ Read `.claude/rules/architecture.md` first. It holds the assembly table and the 
 4. Create the asmdef with only the references in the table. Core keeps `"noEngineReferences": true`.
 5. Wire it in `GameRoot`.
 
-Stop and ask the user before adding a package, a DI container, an event bus or a new assembly: the plan rejected or omitted those on purpose.
+Stop and ask the user before adding a package, a DI container, an event bus or a new assembly: the plan rejected or omitted those on purpose. To propose VContainer, score the four signs in section 10 of the MiniKit design first and quote the evidence.

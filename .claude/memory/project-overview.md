@@ -15,6 +15,8 @@
 | Hiệu ứng | `docs/hieu-ung.md` |
 | Từng màn: tranh, độ khó, ý đồ | `docs/ke-hoach-50-man.md` |
 | Số đo bản gốc | `docs/du-lieu-sand-loop.md` |
+| Bộ khung dùng chung MiniKit (đã duyệt) | `docs/thiet-ke-bo-khung.md` |
+| Kiến thức quảng cáo để phỏng vấn | `docs/hoc/quang-cao.md` |
 | Lý do đã chọn, câu hỏi phỏng vấn | `docs/hoi-dap.md` |
 
 `nghien-cuu-sand-loop.md` và `bao-cao-tong-hop.md` là tài liệu cũ. Lệch với file khác thì tin file kia.

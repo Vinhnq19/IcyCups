@@ -4,7 +4,7 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 
 ### Không dùng event bus, service locator, DI
 - Luật: `GameRoot` tự nối các khối, View đọc danh sách sự kiện dạng struct.
-- Vì sao: dự án nhỏ, đọc một file là hiểu; thứ tự sự kiện rõ nên chạy lại được.
+- Vì sao: đọc một file là hiểu; thứ tự sự kiện rõ nên chạy lại được. Người dùng chọn lại DI nối tay cho MiniKit ngày 31/12/2026; đủ hai dấu hiệu ở mục 10 của `docs/thiet-ke-bo-khung.md` thì đề xuất VContainer, không tự đổi.
 - Nếu vi phạm: khó giữ kết quả giống nhau khi chạy lại bản ghi.
 - Nguồn: `docs/ke-hoach-trien-khai.md` mục 3. Mẫu Unity chung của bộ kit có `Services` và `EventBus`, ở đây bỏ.
 - Phạm vi: toàn bộ code.
@@ -25,5 +25,5 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 
 ## Còn lệch, chưa ai chốt
 
-- **Tên khối code:** kế hoạch ghi `DaBao.*`, game đã đổi tên thành Icy Cups. Bộ kit đang theo kế hoạch. Nên chốt trước khi tạo asmdef đầu tiên.
-- **Bảng chữ:** kế hoạch ghi CSV, `Assets/Localization` đang là JSON.
+- ~~Tên khối code `DaBao.*`~~ -> `IcyCups.*` (31/12/2026, khớp tên game).
+- **Bảng chữ:** đã chốt CSV, `Assets/Localization` còn JSON tới khi làm bước K1 của MiniKit.

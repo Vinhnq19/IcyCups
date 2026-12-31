@@ -16,7 +16,7 @@ DENY_PATHS = [
      r"|lighting|mask|playable|signal|spriteatlas|spriteatlasv2|terrainlayer)$",
      "Unity-serialized file. Change it through the Editor (icycups-mcp), never as text."),
     (r"^(Library|Temp|Logs|obj|UserSettings)/", "Generated folder. Change the source instead."),
-    (r"^Packages/(?!manifest\.json$|packages-lock\.json$)", "Package code is third-party."),
+    (r"^Packages/(?!manifest\.json$|packages-lock\.json$|com\.vinhnq\.minikit)", "Package code is third-party."),
     (r"^Assets/(Plugins|ThirdParty)/", "Third-party code. Wrap it instead of editing it."),
 ]
 ASK_PATHS = [

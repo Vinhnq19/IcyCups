@@ -8,7 +8,6 @@ import unicodedata
 from pathlib import Path
 
 MAX_SKILLS = 4
-VAGUE_MAX_WORDS = 8
 
 # Priority order. Patterns match lowercase text without Vietnamese tone marks.
 ROUTES = [
@@ -20,7 +19,6 @@ ROUTES = [
     ("icycups-test", r"\b(test|kiem thu|unit test|replay|ban ghi|benchmark)\b"),
     ("icycups-verify", r"\b(verify|kiem tra lai|da xong|xong chua|commit|tao pr|mo pr|push)\b"),
     ("icycups-mcp", r"\b(mcp|editor|scene|prefab|console|batchmode|inspector)\b"),
-    ("icycups-code-style", r"\b(code style|dat ten|naming|don code|clean code)\b"),
     ("icycups-memory", r"\b(nho giup|ghi nho|ghi log|luu lai quyet dinh|memory|ket thuc phien|nghi thoi)\b"),
     ("icycups-context", r"\b(lam den dau|dang o dau|tiep tuc du an|tinh hinh du an|da lam gi)\b"),
 ]
@@ -28,9 +26,6 @@ ROUTES = [
 # and "loi" is also the "lời" of "lời giải" (level solution).
 EXACT_ROUTES = [("icycups-dream", r"\bmơ đi\b"), ("icycups-debug", r"\blỗi\b")]
 
-VAGUE = r"\b(sua|them|lam|toi uu|cai thien|chinh|nang cap|dep hon|muot hon|hay hon)\b"
-APPROVAL = r"^\s*(ok|oke|okay|uh|u|duyet|dong y|duoc|tiep|roi|yes|co)\b"
-CONCRETE = r"[\w-]+\.\w{2,}|[\\/]|\d|`"
 MACHINE = ("<task-notification", "<ci-monitor-event", "<side-sessions-event", "<command-",
            "<local-command", "<system-reminder", "<teammate-message", "/")
 
@@ -44,10 +39,6 @@ def matches(prompt):
     exact, folded = unicodedata.normalize("NFC", prompt.lower()), plain(prompt)
     found = [skill for skill, pattern in EXACT_ROUTES if re.search(pattern, exact)]
     found += [skill for skill, pattern in ROUTES if re.search(pattern, folded)]
-    vague = (len(folded.split()) <= VAGUE_MAX_WORDS and re.search(VAGUE, folded)
-             and not re.search(APPROVAL, folded) and not re.search(CONCRETE, folded))
-    if vague and not found:
-        found.append("icycups-clarify")
     return list(dict.fromkeys(found))
 
 
