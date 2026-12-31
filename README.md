@@ -6,8 +6,10 @@ Game puzzle xếp ly hứng đá bào, làm bằng Unity cho web và Android.
 
 Hiện mới có bộ khung MiniKit (lưu game, đổi màn hình, chuyển động, bảng FPS) với hai màn thử. Luật chơi chưa có.
 
-- Tình hình dự án: [DOC-TRUOC.md](DOC-TRUOC.md)
-- Kế hoạch bản Unity: [docs/ke-hoach-trien-khai.md](docs/ke-hoach-trien-khai.md)
+- Kế hoạch và các mốc: [docs/ke-hoach-trien-khai.md](docs/ke-hoach-trien-khai.md)
+- Thiết kế game: [docs/thiet-ke-da-bao.md](docs/thiet-ke-da-bao.md)
+- Thiết kế bộ khung MiniKit: [docs/thiet-ke-bo-khung.md](docs/thiet-ke-bo-khung.md)
+- Số đo hiệu năng: [docs/benchmark.md](docs/benchmark.md)
 - Bộ AI kit: [.claude/README.md](.claude/README.md)
 
 ## Chỗ nào có gì

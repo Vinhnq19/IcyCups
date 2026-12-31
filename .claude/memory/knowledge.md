@@ -35,6 +35,11 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 - Lưu còn nguyên sau khi đăng bản mới lên GitHub Pages (thử 31/12/2026). Itch chưa thử; đặt bản chơi được lên đó thì phải thử lại.
 - Hai tab cùng mở game thì tab ghi sau đè tab trước. Chưa xử lý, xem lại trước mốc 5.
 
+### Repo công khai, một phần `docs` giữ riêng trên máy
+- Luật: chỉ commit tài liệu thiết kế, kế hoạch và số đo. Giữ lại phân tích game gốc, hỏi đáp, `docs/hoc` và `DOC-TRUOC.md`; chúng nằm trong `.git/info/exclude`, đừng dùng `git add -f`.
+- Vì sao: người dùng chọn ngày 31/12/2026. Đẩy lên rồi thì khó thu lại.
+- Lưu ý: file giữ lại không có trên GitHub, clone về sẽ thiếu.
+
 ### Bản chơi được ở GitHub Pages, itch để trình bày
 - Luật: đẩy nội dung `Build/Web` cùng file `.nojekyll` lên nhánh `gh-pages`. Người dùng chọn ngày 31/12/2026.
 - Vì sao: địa chỉ cố định nên file lưu không mất; link chơi ngay cho nhà tuyển dụng.
