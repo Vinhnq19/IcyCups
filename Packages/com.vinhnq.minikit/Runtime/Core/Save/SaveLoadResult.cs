@@ -13,8 +13,9 @@ namespace MiniKit.Core
         StartedOver,
 
         /// <summary>
-        /// A save may exist but could not be read, or it is damaged and no copy of it could be kept. Every section is
-        /// locked and nothing is written, so a passing fault or a full disk cannot replace the player's progress.
+        /// A save may exist but could not be read, its format is from a newer version of the game, or it is damaged
+        /// and no copy of it could be kept. Every section is locked and nothing is written, so a passing fault, an old
+        /// version or a full disk cannot replace the player's progress.
         /// Create a new SaveService to try again.
         /// </summary>
         Unreadable

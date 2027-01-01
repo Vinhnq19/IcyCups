@@ -30,6 +30,12 @@ namespace MiniKit.Unity
             if (paused) Leaving?.Invoke();
         }
 
+        // Split screen or a system window takes the focus without a pause, and the app can be closed from there.
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) Leaving?.Invoke();
+        }
+
         private void OnApplicationQuit() => Leaving?.Invoke();
     }
 }

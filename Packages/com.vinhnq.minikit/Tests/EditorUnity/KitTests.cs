@@ -67,9 +67,14 @@ namespace MiniKit.Unity.Tests
             new SaveService(_store, new UnityJsonCodec(), "test").Open<Progress>("progress", 1).Data.level;
 
         // Unity only delivers this message in Play mode, so the test calls the same method itself.
-        private void PauseApp() =>
-            typeof(LeaveWatcher).GetMethod("OnApplicationPause", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(_object.GetComponent<LeaveWatcher>(), new object[] { true });
+        private void PauseApp() => Tell("OnApplicationPause", true);
+
+        private void Tell(string message, bool value)
+        {
+            MethodInfo method = typeof(LeaveWatcher).GetMethod(message, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, $"LeaveWatcher does not listen to {message}");
+            method.Invoke(_object.GetComponent<LeaveWatcher>(), new object[] { value });
+        }
 
         private SaveSection<Progress> ChangeProgress(int level)
         {
@@ -101,6 +106,19 @@ namespace MiniKit.Unity.Tests
             Assert.That(SavedLevel(), Is.EqualTo(8));
         }
 
+        // Split screen or a notification: Android takes the focus away without a pause.
+        [Test]
+        public void FocusLost_WithAChangeWaiting_WritesAtOnce()
+        {
+            ChangeProgress(8);
+
+            Tell("OnApplicationFocus", true);
+            Assert.That(_store.Writes, Is.Empty);
+            Tell("OnApplicationFocus", false);
+
+            Assert.That(SavedLevel(), Is.EqualTo(8));
+        }
+
         [Test]
         public void Dispose_WritesAndStopsListening()
         {
@@ -109,6 +127,8 @@ namespace MiniKit.Unity.Tests
             Assert.That(SavedLevel(), Is.EqualTo(9));
             int writes = _store.Writes.Count;
 
+            // Unchanged data would not be written anyway.
+            progress.Data.level = 10;
             progress.MarkDirty();
             PauseApp();
 

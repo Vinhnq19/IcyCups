@@ -134,6 +134,18 @@ namespace MiniKit.Core.Tests
         }
 
         [Test]
+        public void Flush_AnotherTabRunsANewerGameWithANewerFormat_KeepsItsSave()
+        {
+            Tab tab = OpenTab();
+            tab.SaveAmount(10);
+            string newer = _store.Files["game"] = _store.Files["game"].Replace("MK1 ", "MK2 ");
+
+            Assert.That(tab.SaveAmount(11), Is.False);
+
+            Assert.That(_store.Files["game"], Is.EqualTo(newer));
+        }
+
+        [Test]
         public void Flush_AnotherTabErasedTheSave_DoesNotBringItBack()
         {
             OpenTab().SaveAmount(10);

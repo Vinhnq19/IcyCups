@@ -154,15 +154,38 @@ namespace MiniKit.Unity.Tests
         [Test]
         public void Done_Throws_OtherCallbacksStillRunOnce()
         {
-            int ran = 0;
+            var ran = new List<string>();
+            // One on each side of the failing one, whatever order they end in.
+            _tweens.Scale(Make().transform, 2f, 0.1f, Ease.Linear, () => ran.Add("before"));
             _tweens.Move(_box, Vector3.right, 0.1f, Ease.Linear, () => throw new InvalidOperationException("oops"));
-            _tweens.Scale(_box, 2f, 0.1f, Ease.Linear, () => ran++);
+            _tweens.Scale(_box, 2f, 0.1f, Ease.Linear, () => ran.Add("after"));
             LogAssert.Expect(LogType.Exception, "InvalidOperationException: oops");
 
             _tweens.Tick(0.1f);
             _tweens.Tick(0.1f);
 
-            Assert.That(ran, Is.EqualTo(1));
+            Assert.That(ran, Is.EquivalentTo(new[] { "before", "after" }));
+        }
+
+        [Test]
+        public void ReducedMotion_TurnedOnHalfway_RunningOnesJumpToTheirEnd()
+        {
+            int done = 0;
+            Transform gone = Make().transform;
+            _tweens.Move(_box, Vector3.right, 1f, Ease.Linear, () => done++);
+            _tweens.Scale(_box, 3f, 1f, Ease.Linear, () => done++);
+            _tweens.Move(gone, Vector3.right, 1f, Ease.Linear, () => done += 100);
+            _tweens.Tick(0.1f);
+            Object.DestroyImmediate(gone.gameObject);
+
+            _tweens.ReducedMotion = true;
+
+            Assert.That(_box.localPosition, Is.EqualTo(Vector3.right));
+            Assert.That(_box.localScale.x, Is.EqualTo(3f));
+            Assert.That(_tweens.Count, Is.EqualTo(0));
+            Assert.That(done, Is.EqualTo(0), "callbacks wait for the next tick");
+            _tweens.Tick(0.016f);
+            Assert.That(done, Is.EqualTo(2));
         }
 
         [Test]

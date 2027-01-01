@@ -145,13 +145,15 @@ namespace MiniKit.Core
             return true;
         }
 
-        private bool IsGood(string name) => Read(name, out string text) == SaveReadResult.Found && TryParse(text, out _);
+        private bool IsGood(string name) => Read(name, out string text) == SaveReadResult.Found && IsWhole(text);
+
+        private bool IsWhole(string text) => SaveEnvelope.IsNewer(text) || TryParse(text, out _);
 
         /// <summary>
         /// True for a whole save that this service did not write. Damage proves nothing: it can be our own failed write.
         /// Two browser tabs that write in the same instant can still miss each other, the browser offers no lock for that.
         /// </summary>
-        private bool IsFromAnotherCopy(string main) => main != null && main != _lastGood && TryParse(main, out _);
+        private bool IsFromAnotherCopy(string main) => main != null && main != _lastGood && IsWhole(main);
 
         /// <summary>Called when the main file is missing. With the backup gone too it was no accident, so the save must not come back.</summary>
         private bool IsErasedByAnotherCopy() => _lastGood != null && Read(BackupName, out _) == SaveReadResult.Missing;
@@ -224,7 +226,8 @@ namespace MiniKit.Core
         private SaveFile Load()
         {
             SaveReadResult mainRead = Read(_name, out string main);
-            if (mainRead == SaveReadResult.Failed) return Unreadable(_name);
+            if (mainRead == SaveReadResult.Failed) return Unusable($"'{_name}' could not be read");
+            if (SaveEnvelope.IsNewer(main)) return Unusable($"'{_name}' is from a newer version of the game");
             if (mainRead == SaveReadResult.Found && TryParse(main, out SaveFile file))
             {
                 _lastGood = main;
@@ -233,7 +236,8 @@ namespace MiniKit.Core
             }
 
             SaveReadResult backupRead = Read(BackupName, out string backup);
-            if (backupRead == SaveReadResult.Failed) return Unreadable(BackupName);
+            if (backupRead == SaveReadResult.Failed) return Unusable($"'{BackupName}' could not be read");
+            if (SaveEnvelope.IsNewer(backup)) return Unusable($"'{BackupName}' is from a newer version of the game");
             bool isKept = mainRead != SaveReadResult.Found || TryKeepBroken(_name, main);
             if (backupRead == SaveReadResult.Found && TryParse(backup, out file))
             {
@@ -245,7 +249,7 @@ namespace MiniKit.Core
 
             if (backupRead == SaveReadResult.Found) isKept &= TryKeepBroken(BackupName, backup);
             // The damaged files are all that is left of the player's progress. Saving would replace them.
-            if (!isKept) return Unusable();
+            if (!isKept) return Unusable(null);
 
             bool hadSave = mainRead == SaveReadResult.Found || backupRead == SaveReadResult.Found;
             Loaded = hadSave ? SaveLoadResult.StartedOver : SaveLoadResult.New;
@@ -260,14 +264,10 @@ namespace MiniKit.Core
             return result;
         }
 
-        private SaveFile Unreadable(string name)
+        /// <param name="why">Null when the player's log already says it.</param>
+        private SaveFile Unusable(string why)
         {
-            _warn?.Invoke($"'{name}' could not be read. Nothing will be saved until the game starts again.");
-            return Unusable();
-        }
-
-        private SaveFile Unusable()
-        {
+            if (why != null) _warn?.Invoke($"{why}. Nothing will be saved until the game starts again.");
             Loaded = SaveLoadResult.Unreadable;
             Status = SaveStatus.Off;
             return new SaveFile();

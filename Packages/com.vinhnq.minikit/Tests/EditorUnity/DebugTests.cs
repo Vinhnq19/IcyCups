@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -38,6 +39,49 @@ namespace MiniKit.Unity.Tests
         [TestCase(null, false)]
         public void IsInAddress_OnlyTheParameterCounts(string address, bool expected) =>
             Assert.That(DebugRequest.IsInAddress(address), Is.EqualTo(expected));
+
+        [Test]
+        public void DebugRequest_ThreeFingersHeldForASecond_AsksOnce()
+        {
+            var request = new DebugRequest(() => 3);
+
+            // Eighths add up exactly. The first frame only notices the fingers, so a second is over at frame 9.
+            var askedAt = new List<int>();
+            for (int frame = 1; frame <= 40; frame++) if (request.Tick(0.125f)) askedAt.Add(frame);
+
+            Assert.That(askedAt, Is.EqualTo(new[] { 9 }));
+        }
+
+        // The frame that first sees the fingers lasted long before they came down.
+        [Test]
+        public void DebugRequest_FingersComeDownDuringAHitch_TheHitchDoesNotCount()
+        {
+            int fingers = 0;
+            var request = new DebugRequest(() => fingers);
+            request.Tick(0.02f);
+
+            fingers = 3;
+            Assert.That(request.Tick(2f), Is.False);
+            Assert.That(request.Tick(0.5f), Is.False);
+            Assert.That(request.Tick(0.6f), Is.True);
+        }
+
+        [Test]
+        public void DebugRequest_FingersLifted_StartsOver()
+        {
+            int fingers = 3;
+            var request = new DebugRequest(() => fingers);
+            request.Tick(0.1f);
+            request.Tick(0.9f);
+
+            fingers = 2;
+            request.Tick(0.1f);
+            fingers = 3;
+
+            Assert.That(request.Tick(0.9f), Is.False);
+            Assert.That(request.Tick(0.9f), Is.False);
+            Assert.That(request.Tick(0.2f), Is.True);
+        }
 
         [Test]
         public void Tick_AfterOneSecond_ShowsTheRate()

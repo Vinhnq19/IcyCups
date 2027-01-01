@@ -14,7 +14,12 @@ namespace MiniKit.Unity
         private const int Fingers = 3;
         private const float HoldSeconds = 1f;
 
+        private readonly Func<int> _pressedFingers;
+        private bool _holding;
         private float _held;
+
+        /// <param name="pressedFingers">Leave out for the real touch screen.</param>
+        public DebugRequest(Func<int> pressedFingers = null) => _pressedFingers = pressedFingers ?? PressedFingers;
 
         // The Editor counts as a development build, but there the panel would always be in the way.
         public static bool WantedAtStart =>
@@ -38,8 +43,11 @@ namespace MiniKit.Unity
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f1Key.wasPressedThisFrame) return true;
 
+            // The frame that first sees the fingers started before they came down, so its time does not count.
+            bool wasHolding = _holding;
+            _holding = _pressedFingers() >= Fingers;
             float before = _held;
-            _held = PressedFingers() >= Fingers ? _held + deltaSeconds : 0f;
+            _held = wasHolding && _holding ? _held + deltaSeconds : 0f;
             return before < HoldSeconds && _held >= HoldSeconds;
         }
 

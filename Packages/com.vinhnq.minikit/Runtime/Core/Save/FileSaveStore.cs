@@ -48,7 +48,8 @@ namespace MiniKit.Core
                 {
                     byte[] bytes = Utf8.GetBytes(text);
                     stream.Write(bytes, 0, bytes.Length);
-                    // Without this the rename can reach the disk before the text does.
+                    // Without this the rename can reach the disk before the text does. Unity does not report it when
+                    // this fails, which takes a broken disk; the backup then still holds the save before this one.
                     stream.Flush(true);
                 }
 

@@ -136,7 +136,7 @@ public sealed class GameRoot : MonoBehaviour
 
 `MonoBehaviour` không có constructor nhận tham số, nên dùng hàm `Init(...)` thay thế.
 
-Việc ghi ngay khi người chơi rời đi nằm ở `LeaveWatcher`. Trên Android nó nghe `OnApplicationPause`; trên web nó hỏi thẳng trang web, vì đóng tab thì Unity không báo gì.
+Việc ghi ngay khi người chơi rời đi nằm ở `LeaveWatcher`. Trên Android nó nghe `OnApplicationPause` và cả lúc mất focus (chia đôi màn hình, bảng hệ thống); trên web nó hỏi thẳng trang web, vì đóng tab thì Unity không báo gì.
 
 ### Một Update duy nhất
 
@@ -174,7 +174,7 @@ section.MarkDirty();
 | Mở game ở hai tab | Trước khi ghi thì đọc lại file. Tab khác đã lưu hoặc đã xóa thì tab này ngừng ghi cho tới khi mở lại, để không đè mất tiến trình mới hơn |
 | Ghi không được | Thử lại sau mỗi 5 giây. `ISave.Status` cho game biết để báo người chơi |
 | Bản game mới, file cũ | Chạy từng bước nâng cấp: 1 → 2 → 3 |
-| Bản game cũ, file mới hơn | Dùng dữ liệu mặc định và **không ghi đè** ngăn đó |
+| Bản game cũ, file mới hơn | Dùng dữ liệu mặc định và **không ghi đè** ngăn đó. Nếu cả định dạng file mới hơn (dòng đầu `MK2` trở lên) thì khóa hết và không ghi gì. Vì vậy mọi định dạng sau này phải giữ nguyên kiểu dòng đầu |
 
 Không mã hóa. Game chơi một mình, không có bảng xếp hạng thật, nên người chơi sửa file chỉ ảnh hưởng chính họ. Mã kiểm tra dùng để phát hiện file hỏng, không phải chống gian lận.
 

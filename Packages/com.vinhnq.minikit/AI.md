@@ -64,4 +64,4 @@ Score again: <when>
 - Show the player `ISave.Status` whenever it is not `Working`: saving is failing, off, or stopped because another browser tab saved.
 - Save data classes hold only what `JsonUtility` can write: no dictionaries, no properties.
 
-Tests outside Unity: `dotnet test "Packages/com.vinhnq.minikit/Tests/Dotnet~/MiniKit.Core.Tests.csproj"`
+Tests outside Unity: `dotnet test "Packages/com.vinhnq.minikit/Tests/Dotnet~/MiniKit.Core.Tests.csproj"`, and for the web page code `node --test "Packages/com.vinhnq.minikit/Tests/Web~/hide.test.js"`

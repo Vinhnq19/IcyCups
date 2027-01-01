@@ -3,6 +3,7 @@ using System.IO;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -49,8 +50,30 @@ namespace IcyCups.PlayTests
             Assert.That(GameObject.Find("Level"), Is.Null);
         }
 
+        // The curtain stops fingers by itself. Enter and the arrow keys do not ask what is in front.
         [UnityTest]
-        public IEnumerator Taps_GameClosedRightAfter_AreThereNextTime()
+        public IEnumerator Play_CurtainClosed_KeyboardIsBlockedUntilItOpens()
+        {
+            Assert.That(EventSystem.current.sendNavigationEvents, Is.True);
+
+            Click("Play");
+            var curtain = GameObject.Find("Fader").GetComponent<Canvas>();
+            int frames = 0;
+            while (curtain.enabled && frames < 10000)
+            {
+                Assert.That(EventSystem.current.sendNavigationEvents, Is.False, $"frame {frames}");
+                frames++;
+                yield return null;
+            }
+
+            Assert.That(frames, Is.GreaterThan(1));
+            yield return WaitFor("Back");
+            Assert.That(EventSystem.current.sendNavigationEvents, Is.True);
+        }
+
+        // Loading the scene again is a normal goodbye. Killing the app can only be tried on a device.
+        [UnityTest]
+        public IEnumerator Taps_SceneLoadedAgainRightAfter_AreStillThere()
         {
             int before = Taps();
             Click("Tap");

@@ -287,6 +287,65 @@ namespace MiniKit.Core.Tests
             Assert.That(coins.IsLocked, Is.True);
         }
 
+        // The checksum covers the body only, so this is exactly what a later format with the same first line looks like.
+        private static string InNewerFormat(string file) => file.Replace("MK1 ", "MK2 ");
+
+        [TestCase("game")]
+        [TestCase("game.bak")]
+        public void Load_FileInANewerFormat_NeverWrites(string newer)
+        {
+            Save(10);
+            Save(20);
+            _store.Files[newer] = InNewerFormat(_store.Files[newer]);
+            if (newer == "game.bak") _store.Files["game"] = "broken";
+            string main = _store.Files["game"], backup = _store.Files["game.bak"];
+
+            SaveService save = Open();
+            SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+            coins.Data.amount = 1;
+            coins.MarkDirty();
+            save.Flush();
+
+            Assert.That(save.Status, Is.EqualTo(SaveStatus.Off));
+            Assert.That(_store.Files["game"], Is.EqualTo(main));
+            Assert.That(_store.Files["game.bak"], Is.EqualTo(backup));
+            Assert.That(_warnings, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_LooksNewerButIsDamaged_UsesTheBackup()
+        {
+            Save(10);
+            Save(20);
+            _store.Files["game"] = InNewerFormat(_store.Files["game"]).Replace("20", "99");
+
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
+        [TestCase("MK0 ")]
+        [TestCase("MKx ")]
+        public void Load_FormatIsNoKnownNumber_CountsAsDamage(string mark)
+        {
+            Save(10);
+            Save(20);
+            _store.Files["game"] = _store.Files["game"].Replace("MK1 ", mark);
+
+            Assert.That(Open().Loaded, Is.EqualTo(SaveLoadResult.RestoredFromBackup));
+        }
+
+        [Test]
+        public void Erase_MainInANewerFormat_DeletesItLast()
+        {
+            Save(10);
+            Save(20);
+            string main = _store.Files["game"] = InNewerFormat(_store.Files["game"]);
+            _store.BreakOnDelete.Add("game.bak");
+
+            Assert.That(Open().Erase(), Is.False);
+
+            Assert.That(_store.Files["game"], Is.EqualTo(main));
+        }
+
         [Test]
         public void Load_RestoredButTheBrokenCopyCannotBeKept_StillSaves()
         {

@@ -35,6 +35,7 @@ namespace MiniKit.Unity
 
         private readonly List<Ending> _endings = new List<Ending>();
         private Tween[] _running;
+        private bool _reducedMotion;
 
         public Tweens(int capacity = 64) => _running = new Tween[Mathf.Max(1, capacity)];
 
@@ -44,7 +45,15 @@ namespace MiniKit.Unity
         /// When on, everything jumps straight to its end. For players who feel sick from motion.
         /// Callbacks still wait for the next tick, or an effect that restarts itself would never return.
         /// </summary>
-        public bool ReducedMotion { get; set; }
+        public bool ReducedMotion
+        {
+            get => _reducedMotion;
+            set
+            {
+                _reducedMotion = value;
+                if (value) EndAll();
+            }
+        }
 
         /// <param name="to">Anchored position for UI, local position for anything else.</param>
         /// <param name="done">Not called when the tween is replaced, stopped, or its target is destroyed.</param>
@@ -96,13 +105,25 @@ namespace MiniKit.Unity
             RunEndings();
         }
 
+        private void EndAll()
+        {
+            for (int i = Count - 1; i >= 0; i--)
+            {
+                Tween tween = _running[i];
+                RemoveAt(i);
+                if (tween.Target == null) continue;
+                Write(tween.Target, tween.Kind, tween.To);
+                AddEnding(tween.Target, tween.Kind, tween.Done);
+            }
+        }
+
         private void Start(Object target, Kind kind, Vector3 to, float seconds, Ease ease, Action done)
         {
             if (target == null) throw new ArgumentNullException(nameof(target));
 
             ForgetEnding(target, kind);
             int index = Find(target, kind);
-            if (ReducedMotion || seconds <= 0f)
+            if (_reducedMotion || seconds <= 0f)
             {
                 if (index >= 0) RemoveAt(index);
                 Write(target, kind, to);

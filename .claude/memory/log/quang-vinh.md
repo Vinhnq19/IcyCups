@@ -1,10 +1,17 @@
 # Nhật ký: Quang Vinh
 
+## 2027-01-01 · fix/minor-issues (gộp vào main)
+- Đã làm: sửa 6 lỗi nhẹ: lưu khi mất focus, nhận ra định dạng lưu mới hơn, ba ngón lúc game khựng, phím Enter lúc chuyển màn, `ReducedMotion` giữa chừng, bộ nghe sự kiện web bị trùng. Siết ba test yếu ở `KitTests`, `TweensTests`, `MainSceneTests`.
+- Không sửa: lỗi `fsync` bị Unity bỏ qua. Phải gọi thẳng `libc` mà chưa test được trên máy thật, gọi sai thì hỏng mọi lần lưu trên Android.
+- Verify: `dotnet test` 149/149, EditMode 186/186, PlayMode 4/4, `node --test` 2/2.
+- Chưa verify: bản web và APK có các sửa này, mất focus trên Android, hai tab trên trình duyệt thật, file lưu sau khi tắt hẳn app.
+- Tiếp theo: build lại web và APK rồi thử các mục trên.
+
 ## 2027-01-01 · fix/save-safety (gộp vào main)
 - Đã làm: review chéo toàn bộ code với Astra 6.3, rồi sửa 4 lỗi lưu game: hai tab ghi đè nhau, xóa thất bại làm mất bản dự phòng, ghi đè file hỏng khi chưa giữ được bản sao, ghi lỗi mà không báo (`ISave.Status`).
 - Verify: `dotnet test` 142/142, EditMode 174/174, PlayMode 3/3; phá thử 15 chỗ trong `SaveService` đều bị test bắt.
 - Chưa verify: hai tab trên trình duyệt thật, file lưu trên APK sau khi tắt hẳn app. Bản web và APK đang có chưa gồm các sửa này.
-- Tiếp theo: các lỗi nhẹ chưa sửa: lưu khi mất focus, định dạng lưu mới hơn bị coi là file hỏng, lỗi `fsync` bị bỏ qua, bảng debug mở nhầm, phím Enter lúc chuyển màn, `ReducedMotion`, bộ nghe sự kiện web bị trùng; ba test yếu ở `KitTests`, `MainSceneTests`, `TweensTests`.
+- Tiếp theo: các lỗi nhẹ, xem mục trên.
 
 ## 2026-12-31 · gộp K1 và K2 vào main
 - Đã làm: reviewer soát phần bảng FPS, sửa 5 lỗi nhỏ (xóa file lưu, nút xóa, hai bài test yếu, `package.json` thiếu gói cần có); công khai 4 tài liệu.
