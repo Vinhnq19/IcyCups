@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,9 @@ namespace IcyCups.PlayTests
     {
         private const float LongestWaitSeconds = 5f;
 
+        // Writing goes through this file first, so a folder with its name makes every write fail.
+        private static string SideFile => Path.Combine(Application.persistentDataPath, "save", "icycups.tmp");
+
         private static string _firstError;
 
         [UnitySetUp]
@@ -26,7 +30,11 @@ namespace IcyCups.PlayTests
         }
 
         [TearDown]
-        public void TearDown() => Application.logMessageReceived -= KeepFirstError;
+        public void TearDown()
+        {
+            Application.logMessageReceived -= KeepFirstError;
+            if (Directory.Exists(SideFile)) Directory.Delete(SideFile);
+        }
 
         [UnityTest]
         public IEnumerator Play_ThenBack_ShowsOneScreenAtATime()
@@ -54,6 +62,34 @@ namespace IcyCups.PlayTests
             Assert.That(Taps(), Is.EqualTo(before + 2));
         }
 
+        [UnityTest]
+        public IEnumerator Tap_StorageRefuses_SaysItIsNotSavedUntilItIs()
+        {
+            Assert.That(Details(), Does.Contain("save: on"));
+            int before = Taps();
+            if (File.Exists(SideFile)) File.Delete(SideFile); // left behind when the Editor was closed during a write
+            Directory.CreateDirectory(SideFile);
+
+            Click("Tap");
+            yield return WaitForDetails("save: FAILING");
+
+            Directory.Delete(SideFile);
+            yield return WaitForDetails("save: on");
+            yield return OpenGame();
+            Assert.That(Taps(), Is.EqualTo(before + 1));
+        }
+
+        private static IEnumerator WaitForDetails(string wanted)
+        {
+            // Longer than the pause between two attempts to save.
+            float giveUp = Time.realtimeSinceStartup + 2f * LongestWaitSeconds;
+            while (!Details().Contains(wanted))
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(giveUp), $"'{wanted}' never appeared, the screen says: {Details()}");
+                yield return null;
+            }
+        }
+
         private static IEnumerator OpenGame()
         {
             yield return SceneManager.LoadSceneAsync("Main");
@@ -79,6 +115,8 @@ namespace IcyCups.PlayTests
         }
 
         private static void Click(string name) => GameObject.Find(name).GetComponent<Button>().onClick.Invoke();
+
+        private static string Details() => GameObject.Find("Details").GetComponent<TMP_Text>().text;
 
         private static int Taps() => int.Parse(GameObject.Find("TapCount").GetComponent<TMP_Text>().text);
     }

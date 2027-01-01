@@ -262,6 +262,161 @@ namespace MiniKit.Core.Tests
             Assert.That(_warnings[0], Does.Contain("could not be kept"));
         }
 
+        // A full disk: the damaged file is all that is left of the player's progress, so it must stay.
+        [TestCase("game.bad")]
+        [TestCase("game.bak.bad")]
+        public void Load_BothDamagedAndACopyCannotBeKept_NeverWrites(string refused)
+        {
+            _store.Files["game"] = "broken main";
+            _store.Files["game.bak"] = "broken backup";
+            _store.BreakOnWrite.Add(refused);
+
+            SaveService save = Open();
+            SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+            for (int i = 1; i <= 2; i++)
+            {
+                coins.Data.amount = i;
+                coins.MarkDirty();
+                save.Flush();
+            }
+
+            Assert.That(_store.Files["game"], Is.EqualTo("broken main"));
+            Assert.That(_store.Files["game.bak"], Is.EqualTo("broken backup"));
+            Assert.That(save.Loaded, Is.EqualTo(SaveLoadResult.Unreadable));
+            Assert.That(save.Status, Is.EqualTo(SaveStatus.Off));
+            Assert.That(coins.IsLocked, Is.True);
+        }
+
+        [Test]
+        public void Load_RestoredButTheBrokenCopyCannotBeKept_StillSaves()
+        {
+            Save(10);
+            Save(20);
+            _store.Files["game"] = "broken";
+            _store.BreakOnWrite.Add("game.bad");
+
+            Save(30);
+
+            Assert.That(Amount(), Is.EqualTo(30));
+        }
+
+        [Test]
+        public void Load_DamagedTwice_KeepsBothBrokenCopies()
+        {
+            _store.Files["game"] = "first";
+            Save(10);
+            _store.Files["game"] = "second";
+
+            Open();
+
+            Assert.That(_store.Files["game.bad"], Is.EqualTo("first"));
+            Assert.That(_store.Files["game.bad2"], Is.EqualTo("second"));
+        }
+
+        [Test]
+        public void Load_SameDamageAtEveryStart_IsKeptOnce()
+        {
+            _store.Files["game"] = "broken";
+
+            Open();
+            Open();
+
+            Assert.That(_store.Writes, Is.EqualTo(new[] { "game.bad" }));
+        }
+
+        [Test]
+        public void Load_DamagedManyTimes_KeepsTheFirstAndTheLatestInThreeFiles()
+        {
+            for (int i = 1; i <= 6; i++)
+            {
+                _store.Files["game"] = $"broken {i}";
+                Open();
+            }
+
+            Assert.That(_store.Files["game.bad"], Is.EqualTo("broken 1"));
+            Assert.That(_store.Files["game.bad3"], Is.EqualTo("broken 6"));
+            Assert.That(_store.Files, Has.Count.EqualTo(4));
+        }
+
+        [Test]
+        public void Erase_MainUnreadableAndCannotBeDeleted_KeepsTheGoodBackup()
+        {
+            Save(10);
+            Save(20);
+            _store.Files["game"] = "broken";
+            _store.FailedReads["game"] = 100;
+            _store.BreakOnDelete.Add("game");
+
+            Assert.That(Open().Erase(), Is.False);
+
+            _store.FailedReads.Clear();
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void Erase_MainUnreadableAndBackupDamaged_DeletesTheMainLast()
+        {
+            Save(10);
+            _store.Files["game.bak"] = "broken";
+            _store.FailedReads["game"] = 100;
+            _store.BreakOnDelete.Add("game.bak");
+
+            Assert.That(Open().Erase(), Is.False);
+
+            _store.FailedReads.Clear();
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void Erase_BackupWasUsedButCannotBeReadNow_StillDeletesItLast()
+        {
+            Save(10);
+            Save(20);
+            _store.Files["game"] = "broken";
+            SaveService save = Open();
+            _store.FailedReads["game.bak"] = 100;
+            _store.BreakOnDelete.Add("game");
+
+            Assert.That(save.Erase(), Is.False);
+
+            _store.FailedReads.Clear();
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void Erase_MainUnreadable_DeletesBoth()
+        {
+            Save(10);
+            Save(20);
+            _store.FailedReads["game"] = 100;
+
+            Assert.That(Open().Erase(), Is.True);
+
+            _store.FailedReads.Clear();
+            Assert.That(Open().Loaded, Is.EqualTo(SaveLoadResult.New));
+        }
+
+        // The backup was current when the erase took it away, so the next save must not count on it.
+        [Test]
+        public void Flush_AfterAnEraseThatOnlyTookTheBackup_MakesANewBackupFirst()
+        {
+            Save(10);
+            string main = _store.Files["game"];
+            SaveService save = Open();
+            SaveSection<Coins> coins = save.Open<Coins>("coins", 1);
+            coins.Data.amount = 20;
+            coins.MarkDirty();
+            _store.BreakOnWrite.Add("game");
+            save.Flush();
+            _store.Files["game"] = main; // a real file store leaves the old file whole
+            _store.BreakOnDelete.Add("game");
+            Assert.That(save.Erase(), Is.False);
+
+            save.Flush();
+
+            Assert.That(Amount(), Is.EqualTo(10));
+        }
+
         [Test]
         public void Tick_OneSectionCannotBeEncoded_SavesTheOthersAndDoesNotThrowEveryFrame()
         {

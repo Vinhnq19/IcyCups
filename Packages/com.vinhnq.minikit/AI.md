@@ -61,6 +61,7 @@ Score again: <when>
 - MiniKit never names anything from a game and never references a game assembly.
 - `Runtime/Core` and the modules stay free of `UnityEngine`.
 - Time comes from `IClock`, storage from `ISaveStore`. A save section has one owner, a unique key and a version; changing its data class means a new version and an upgrade step.
+- Show the player `ISave.Status` whenever it is not `Working`: saving is failing, off, or stopped because another browser tab saved.
 - Save data classes hold only what `JsonUtility` can write: no dictionaries, no properties.
 
 Tests outside Unity: `dotnet test "Packages/com.vinhnq.minikit/Tests/Dotnet~/MiniKit.Core.Tests.csproj"`

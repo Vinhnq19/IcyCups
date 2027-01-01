@@ -1,5 +1,11 @@
 # Nhật ký: Quang Vinh
 
+## 2027-01-01 · fix/save-safety (gộp vào main)
+- Đã làm: review chéo toàn bộ code với Astra 6.3, rồi sửa 4 lỗi lưu game: hai tab ghi đè nhau, xóa thất bại làm mất bản dự phòng, ghi đè file hỏng khi chưa giữ được bản sao, ghi lỗi mà không báo (`ISave.Status`).
+- Verify: `dotnet test` 142/142, EditMode 174/174, PlayMode 3/3; phá thử 15 chỗ trong `SaveService` đều bị test bắt.
+- Chưa verify: hai tab trên trình duyệt thật, file lưu trên APK sau khi tắt hẳn app. Bản web và APK đang có chưa gồm các sửa này.
+- Tiếp theo: các lỗi nhẹ chưa sửa: lưu khi mất focus, định dạng lưu mới hơn bị coi là file hỏng, lỗi `fsync` bị bỏ qua, bảng debug mở nhầm, phím Enter lúc chuyển màn, `ReducedMotion`, bộ nghe sự kiện web bị trùng; ba test yếu ở `KitTests`, `MainSceneTests`, `TweensTests`.
+
 ## 2026-12-31 · gộp K1 và K2 vào main
 - Đã làm: reviewer soát phần bảng FPS, sửa 5 lỗi nhỏ (xóa file lưu, nút xóa, hai bài test yếu, `package.json` thiếu gói cần có); công khai 4 tài liệu.
 - Verify: `dotnet test` 120/120, EditMode 152/152, PlayMode 2/2.

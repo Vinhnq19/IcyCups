@@ -19,12 +19,15 @@ namespace IcyCups.View
         [SerializeField] private Button _play;
 
         private SaveSection<TrialData> _trial;
+        private ISave _save;
         private SaveLoadResult _loaded;
         private Tweens _tweens;
 
-        public void Init(SaveSection<TrialData> trial, SaveLoadResult loaded, Tweens tweens, IScreens screens, IScreen level)
+        public void Init(SaveSection<TrialData> trial, ISave save, SaveLoadResult loaded, Tweens tweens, IScreens screens,
+            IScreen level)
         {
             _trial = trial;
+            _save = save;
             _loaded = loaded;
             _tweens = tweens;
             _tap.onClick.AddListener(AddTap);
@@ -34,8 +37,30 @@ namespace IcyCups.View
         protected override void OnEnter()
         {
             _tapCount.text = _trial.Data.taps.ToString();
-            _details.text = $"opened {_trial.Data.opens} times\nsave: {(_trial.IsLocked ? "OFF" : "on")} ({_loaded})\n"
+            _save.StatusChanged += ShowDetails;
+            ShowDetails();
+        }
+
+        protected override void OnExit() => _save.StatusChanged -= ShowDetails;
+
+        private void ShowDetails()
+        {
+            // The last save runs while the scene is being destroyed, and this text may already be gone.
+            if (_details == null) return;
+            _details.text = $"opened {_trial.Data.opens} times\nsave: {SaveState()} ({_loaded})\n"
                             + $"version {Application.version}, build {Application.buildGUID}\n{Address()}";
+        }
+
+        private string SaveState()
+        {
+            if (_trial.IsLocked) return "OFF";
+            switch (_save.Status)
+            {
+                case SaveStatus.Working: return "on";
+                case SaveStatus.Failing: return "FAILING, trying again";
+                case SaveStatus.ChangedElsewhere: return "OFF, open somewhere else too";
+                default: return "OFF";
+            }
         }
 
         private void AddTap()

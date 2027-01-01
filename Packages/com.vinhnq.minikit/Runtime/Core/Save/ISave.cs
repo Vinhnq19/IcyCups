@@ -12,5 +12,10 @@ namespace MiniKit.Core
 
         /// <summary>Writes now if anything changed. False when something was not saved; it is tried again later.</summary>
         bool Flush();
+
+        /// <summary>Show the player anything but Working: what they do now may not be there next time.</summary>
+        SaveStatus Status { get; }
+
+        event Action StatusChanged;
     }
 }

@@ -170,7 +170,9 @@ section.MarkDirty();
 | Khi nào ghi | Có thay đổi thì ghi sau 0,5 giây. Ghi ngay khi app bị ẩn hoặc sau việc quan trọng như tiêu xu |
 | Tắt máy giữa lúc ghi | Trước khi ghi, chép bản tốt gần nhất sang bản dự phòng. Bản dự phòng đang là bản lành duy nhất thì không đụng vào |
 | Có file nhưng đọc không được | Thử lại ba lần. Vẫn không được thì khóa mọi ngăn và không ghi gì, để lỗi nhất thời không đè mất tiến trình |
-| File hỏng | Mã kiểm tra không khớp thì đọc bản dự phòng. Cả hai hỏng thì bắt đầu mới, và giữ file hỏng lại để xem |
+| File hỏng | Mã kiểm tra không khớp thì đọc bản dự phòng. Cả hai hỏng thì bắt đầu mới, và giữ file hỏng lại để xem (tối đa ba bản mỗi file). Không giữ lại được, ví dụ máy đầy, thì khóa và không ghi gì |
+| Mở game ở hai tab | Trước khi ghi thì đọc lại file. Tab khác đã lưu hoặc đã xóa thì tab này ngừng ghi cho tới khi mở lại, để không đè mất tiến trình mới hơn |
+| Ghi không được | Thử lại sau mỗi 5 giây. `ISave.Status` cho game biết để báo người chơi |
 | Bản game mới, file cũ | Chạy từng bước nâng cấp: 1 → 2 → 3 |
 | Bản game cũ, file mới hơn | Dùng dữ liệu mặc định và **không ghi đè** ngăn đó |
 
