@@ -27,6 +27,7 @@ namespace IcyCups.View
             _home.Init(trial, _kit.Save, _kit.SaveLoaded, _kit.Tweens, _kit.Screens, _level);
             _level.Init(_kit.Tweens, _kit.Screens, _home);
             _kit.Screens.Go(_home);
+            if (GridBench.IsWanted) gameObject.AddComponent<GridBench>();
         }
 
         private void Update() => _kit.Tick(Time.unscaledDeltaTime);

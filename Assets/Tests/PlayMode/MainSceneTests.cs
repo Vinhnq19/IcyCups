@@ -6,7 +6,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
 using UnityEngine.UI;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace IcyCups.PlayTests
 {
@@ -102,6 +104,57 @@ namespace IcyCups.PlayTests
             Assert.That(Taps(), Is.EqualTo(before + 1));
         }
 
+        [UnityTest]
+        public IEnumerator Square_Touched_LosesGrainsAndIsFullAgainNextTime()
+        {
+            Click("Play");
+            yield return WaitFor("Square");
+            int full = Grains();
+            Assert.That(full, Is.GreaterThan(0));
+
+            var square = GameObject.Find("Square");
+            var touch = new PointerEventData(EventSystem.current) { position = square.transform.position };
+            ExecuteEvents.Execute(square, touch, ExecuteEvents.pointerDownHandler);
+            yield return null;
+            yield return null;
+            Assert.That(Grains(), Is.LessThan(full));
+
+            // A scoop in the middle only reaches the top row when the ice above it comes down.
+            float giveUp = Time.realtimeSinceStartup + LongestWaitSeconds;
+            while (TopRowIsFull())
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(giveUp), "the ice above the hole never fell");
+                yield return null;
+            }
+
+            Click("Back");
+            yield return WaitFor("Tap");
+            Click("Play");
+            yield return WaitFor("Square");
+            Assert.That(Grains(), Is.EqualTo(full));
+        }
+
+        [UnityTest]
+        public IEnumerator Square_IceIsFalling_RunningAndDrawingItMakesNoGarbage()
+        {
+            Click("Play");
+            yield return WaitFor("Square");
+            var square = GameObject.Find("Square");
+            int full = Grains();
+            var touch = new PointerEventData(EventSystem.current) { position = square.transform.position };
+            ExecuteEvents.Execute(square, touch, ExecuteEvents.pointerDownHandler);
+
+            // Measured around the ice alone: the Editor makes garbage of its own in every frame, and not always the same amount.
+            TestDelegate runIce = () => square.SendMessage("Update");
+            new AllocatingGCMemoryConstraint().ApplyTo(runIce); // the first measurement always finds garbage of its own
+            for (int frame = 0; frame < 20; frame++)
+            {
+                yield return null;
+                Assert.That(runIce, Is.Not.AllocatingGCMemory());
+            }
+            Assert.That(Grains(), Is.LessThan(full));
+        }
+
         private static IEnumerator WaitForDetails(string wanted)
         {
             // Longer than the pause between two attempts to save.
@@ -140,6 +193,23 @@ namespace IcyCups.PlayTests
         private static void Click(string name) => GameObject.Find(name).GetComponent<Button>().onClick.Invoke();
 
         private static string Details() => GameObject.Find("Details").GetComponent<TMP_Text>().text;
+
+        /// <summary>What is drawn, bottom row first: the flavour sits in the high four bits of each pixel.</summary>
+        private static Texture2D Drawn() => (Texture2D)GameObject.Find("Square").GetComponent<RawImage>().texture;
+
+        private static int Grains()
+        {
+            int count = 0;
+            foreach (byte pixel in Drawn().GetRawTextureData<byte>()) if (pixel >> 4 != 0) count++;
+            return count;
+        }
+
+        private static bool TopRowIsFull()
+        {
+            var pixels = Drawn().GetRawTextureData<byte>();
+            for (int i = pixels.Length - Drawn().width; i < pixels.Length; i++) if (pixels[i] >> 4 == 0) return false;
+            return true;
+        }
 
         private static int Taps() => int.Parse(GameObject.Find("TapCount").GetComponent<TMP_Text>().text);
     }
