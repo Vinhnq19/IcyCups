@@ -1,6 +1,6 @@
 # Nhật ký: Quang Vinh
 
-## 2027-01-02 · chore/dream-0102
+## 2027-01-02 · chore/dream-0102 (gộp vào main)
 - Đã làm: chạy dream, người dùng duyệt cả 7 mục (xem `dream-log.md`). Commit luôn gói MCP for Unity v10.4.0, `.mcp.json` trống và các file cấu hình Unity tự ghi.
 - Verify: `check_kit.py` OK, chạy lại script dream trên 4 phiên, thử hook với câu thật của người dùng.
 - Chưa verify: không chạy lại test Unity, vì không đụng tới C#.
