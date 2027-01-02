@@ -14,4 +14,4 @@ description: Write Icy Cups code in small verified steps. Use when building or c
 5. Leave unrelated code alone. Mention what you noticed instead.
 6. Finish with `icycups-verify`.
 
-The user is learning from this project and will be asked about it in interviews. After a feature, explain in a few sentences how it runs, which file to read first and which alternative was dropped. When a milestone ends, write `docs/hoc/moc-N.md` as described in section 10 of the plan.
+The user is learning from this project and will be asked about it in interviews. After a feature, explain in a few sentences how it runs, which file to read first and which alternative was dropped. When a milestone ends, write `docs/hoc/moc-N.md` as described in section 10 of the plan, with a section for every main part, shaders included. Then delete the temporary files you made, and list any other leftovers for the user to decide.

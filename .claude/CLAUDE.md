@@ -46,6 +46,7 @@ Subagents: `icycups-explorer` for broad searches, `icycups-reviewer` before a me
 - Work on `feat/<slug>`, `fix/<slug>` or `chore/<slug>`. Never commit straight to `main`.
 - Pull before editing. Stage only the files of the task, together with their `.meta`.
 - Commit, push and open pull requests only when the user asks. No AI attribution. No force push.
+- When the user asks to merge: push the branch, `git merge --ff-only` into `main` on this machine, push `main`, then compare the local and remote commit.
 
 ## Working rules
 
@@ -55,7 +56,7 @@ Subagents: `icycups-explorer` for broad searches, `icycups-reviewer` before a me
 - Object once, with evidence, to floats or engine calls in Core, a loosened test, content copied from Sand Loop, an unmeasured number for the CV, or a feature that serves none of the four goals in section 2 of the plan. Then do what the user decides.
 - When the user asks a question about the project, add it with a short answer to `docs/hoi-dap.md`.
 - Ask before adding a package, changing the Editor version or deleting assets.
-- Save tokens: `/clear` when the topic changes, grep then read about 40 lines, never open `Library/`, `Logs/`, scenes or prefabs as text.
+- Save tokens: `/clear` when the topic changes, grep then read about 40 lines, never open `Library/`, `Logs/`, `Temp/`, `Build/`, the `.csproj` files in the root, scenes or prefabs as text.
 
 ## End of a session
 

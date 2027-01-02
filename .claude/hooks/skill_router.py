@@ -16,9 +16,9 @@ ROUTES = [
     ("icycups-plan", r"\b(plan|len ke hoach|lap ke hoach|refactor|tinh nang moi|he thong moi|lam moc|moc \d)\b"),
     ("icycups-architecture", r"\b(kien truc|asmdef|assembly|tach (lop|class|khoi)|dat o dau|gamesession|gameroot|icegrid|cupboard)\b"),
     ("icycups-implement", r"\b(implement|code (di|cho|phan)|viet code|lap trinh|lam tiep|them (tinh nang|booster|vat can|man))\b"),
-    ("icycups-test", r"\b(test|kiem thu|unit test|replay|ban ghi|benchmark)\b"),
-    ("icycups-verify", r"\b(verify|kiem tra lai|da xong|xong chua|commit|tao pr|mo pr|push)\b"),
-    ("icycups-mcp", r"\b(mcp|editor|scene|prefab|console|batchmode|inspector)\b"),
+    ("icycups-test", r"\b(test|kiem thu|unit test|replay|ban ghi|benchmark|fps)\b"),
+    ("icycups-verify", r"\b(verify|kiem tra lai|da xong|xong chua|commit|tao pr|mo pr|push|merge|gop vao main|review cheo)\b"),
+    ("icycups-mcp", r"\b(mcp|build|editor|scene|prefab|console|batchmode|inspector)\b"),
     ("icycups-memory", r"\b(nho giup|ghi nho|ghi log|luu lai quyet dinh|memory|ket thuc phien|nghi thoi)\b"),
     ("icycups-context", r"\b(lam den dau|dang o dau|tiep tuc du an|tinh hinh du an|da lam gi)\b"),
 ]

@@ -27,7 +27,7 @@ CORRECTION = re.compile(
     r"(?i)\b(không phải|sai rồi|đừng|sao lại|đã bảo|t bảo|nhắc lại|vẫn (?:còn|chưa|bị)|làm lại|hoàn tác"
     r"|ý (?:t|tôi|mình) là|not what|don't|stop|wrong|undo|revert)\b")
 MACHINE = ("<task-notification", "<ci-monitor-event", "<side-sessions-event", "<local-command",
-           "<teammate-message", "[Request interrupted", "Caveat:")
+           "<teammate-message", "<agent-message", "[Request interrupted", "Caveat:")
 
 
 def redact(text):
@@ -79,7 +79,12 @@ def digest(path, start):
                 when = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue
-            if when < start or row.get("isMeta") or row.get("isSidechain") or row.get("type") not in ("user", "assistant"):
+            attachment = row.get("attachment") or {}
+            if attachment.get("type") == "queued_command":
+                # A message typed while the assistant was working is stored this way, not as a user row.
+                row["type"], row["message"] = "user", {"content": attachment.get("prompt")}
+            if (when < start or row.get("isMeta") or row.get("isSidechain") or row.get("isCompactSummary")
+                    or row.get("type") not in ("user", "assistant")):
                 continue
             anchor = f"{path.stem[:8]}:L{number}"
             for block in blocks((row.get("message") or {}).get("content")):

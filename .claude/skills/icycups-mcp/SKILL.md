@@ -6,7 +6,7 @@ description: Operate the Unity Editor for Icy Cups through MCP for Unity, or com
 
 ## Editor open, MCP server running
 
-The server is named `UnityMCP` in `.mcp.json`. It needs the MCP for Unity package in the project and **Window > MCP for Unity > Start Server** in the Editor. If the `mcp__UnityMCP__*` tools are missing, say so and use batch mode. Installing the package is the user's decision.
+The server is named `UnityMCP`. `.mcp.json` leaves it out: each machine registers it from **Window > MCP for Unity**. It needs the MCP for Unity package in the project and **Window > MCP for Unity > Start Server** in the Editor. If the `mcp__UnityMCP__*` tools are missing, say so and use batch mode. Installing the package is the user's decision.
 
 After changing scripts:
 1. `mcp__UnityMCP__refresh_unity` and wait until compiling ends;

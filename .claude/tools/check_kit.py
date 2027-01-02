@@ -118,6 +118,8 @@ def check_hooks():
     try:
         for prompt, expected in [("mơ đi", "icycups-dream"), ("sửa lỗi ly không bay lên băng", "icycups-debug"),
                                  ("làm cho đẹp hơn đi", None), ("mơ đi", None),
+                                 ("build cả ba bản đi", "icycups-mcp"), ("rồi đo FPS luôn đi", "icycups-test"),
+                                 ("Merge vào main", "icycups-verify"),
                                  ("ok làm đi", None), ("<task-notification> test done", None)]:
             got = run_hook("skill_router", {"session_id": session, "prompt": prompt}).get("additionalContext", "")
             if (expected not in got) if expected else got:
