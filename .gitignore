@@ -148,3 +148,8 @@ CLAUDE.local.md
 
 # Diagrams made on this machine
 /.archify/
+
+# Icy Cups tests that run outside Unity
+!/Assets/Tests/Dotnet~/*.csproj
+/Assets/Tests/Dotnet~/[Bb]in/
+/Assets/Tests/Dotnet~/[Oo]bj/
