@@ -33,7 +33,7 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 ### Bản web: đã đo và còn hở
 - `webGLExceptionSupport` 1 là đủ: lỗi null trong bước nâng cấp file lưu có vào `catch`, ngăn bị khóa đúng (thử bằng bản build riêng, 31/12/2026).
 - Lưu còn nguyên sau khi đăng bản mới lên GitHub Pages (thử 31/12/2026). Itch chưa thử; đặt bản chơi được lên đó thì phải thử lại.
-- Hai tab cùng mở game thì tab ghi sau đè tab trước. Chưa xử lý, xem lại trước mốc 5.
+- ~~Hai tab cùng mở game thì tab ghi sau đè tab trước. Chưa xử lý, xem lại trước mốc 5.~~ -> Đã xử lý (01/01/2027): trước khi ghi, game đọc lại file; thấy tab khác vừa lưu thì ngừng ghi và báo `ChangedElsewhere`. Hai tab ghi đúng cùng lúc vẫn có thể lọt.
 
 ### Repo công khai, một phần `docs` giữ riêng trên máy
 - Luật: chỉ commit tài liệu thiết kế, kế hoạch và số đo. Giữ lại phân tích game gốc, `ke-hoach-50-man.md` (có số liệu game gốc), hỏi đáp, `docs/hoc` và `DOC-TRUOC.md`; chúng nằm trong `.git/info/exclude`, đừng dùng `git add -f`.
@@ -62,6 +62,19 @@ Quyết định về game và kiến trúc đã có ở `docs/ke-hoach-trien-kha
 - Luật: trong script Editor, mở scene mới trước, tạo `ScriptableObject` sau.
 - Vì sao: mở scene mới làm Unity gỡ asset chưa ai dùng khỏi bộ nhớ, ô trong scene thành trống mà không báo lỗi.
 - Nguồn: test PlayMode của K2 bắt được.
+
+### Lõi hạt đá phải khớp bản HTML, và đáp án mẫu phải do bản HTML sinh ra
+- Luật: đổi `IceGrid` thì chạy `PrototypeMatchTests`. Mẫu mới xuất bằng `export-golden.cjs`, script này gọi `step()` của bản HTML, không tự đếm nhịp.
+- Vì sao: C# từng lệch một nhịp, script cũng lệch y hệt nên test vẫn xanh. `FallModeTests` không bắt được lỗi luật, vì ba cách cùng sai giống nhau.
+- Nếu vi phạm: chín lời giải của bản HTML không chạy lại được ở mốc 2.
+- Nguồn: Astra và icycups-reviewer, 02/01/2027, đã tái hiện.
+
+### Bẫy khi đo hiệu năng
+- Bài đo phải cho đá rơi suốt. Đá nằm yên phần lớn thời gian thì cách B, C trông nhanh hơn thật cả chục lần.
+- Cửa sổ Chrome bị che thì trang ngừng vẽ, bài đo đứng. Mở Chrome với `--disable-features=CalculateNativeWinOcclusion`.
+- Rác bộ nhớ: `ProfilerRecorder` đọc giữa các lần `EditorApplication.Step()` luôn ra 0; đọc cả khung trong test thì lẫn rác của Editor. Dùng `Is.Not.AllocatingGCMemory()` quanh đúng đoạn cần đo, và bỏ lần đo đầu vì nó tự sinh rác.
+- Sau `mcp__UnityMCP__refresh_unity`, test có thể vẫn chạy code cũ. Nhìn thông báo lỗi xem có đúng bản vừa sửa không.
+- Nguồn: mốc 1, 02/01/2027, mỗi bẫy đã gặp thật.
 
 ## Còn lệch, chưa ai chốt
 

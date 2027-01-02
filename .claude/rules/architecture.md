@@ -20,7 +20,7 @@ Source: `docs/ke-hoach-trien-khai.md` section 3. Change the plan first if this h
 | `MiniKit.Unity` | `Packages/com.vinhnq.minikit/Runtime/Unity` | `MiniKit.Core`, later uGUI, TextMeshPro, Input System | `Kit`, `Tweens`, screens, web storage, `LeaveWatcher`, `DebugPanel`; popups come in K3, audio in K4 |
 | `MiniKit.<Module>` | `Packages/com.vinhnq.minikit.<module>` | `MiniKit.Core`; Offers, Daily and Events also Economy; `noEngineReferences: true` | Economy, Levels, Offers, Daily, Events, Ads |
 
-MiniKit design: `docs/thiet-ke-bo-khung.md`. `MiniKit.Core` and part of `MiniKit.Unity` exist so far; of the game, only `IcyCups.View` with trial screens and `IcyCups.Tools`. Icy Cups does not use the Ads module.
+MiniKit design: `docs/thiet-ke-bo-khung.md`. `MiniKit.Core` and part of `MiniKit.Unity` exist so far; of the game, `IcyCups.Core` with the grain grid only, `IcyCups.View` with trial screens and the grid, and `IcyCups.Tools`. Icy Cups does not use the Ads module.
 
 - Only `GameRoot` holds the `Kit` object. Every other class receives just the interfaces it needs.
 - MiniKit never mentions ice, cups or belts, and never references an `IcyCups.*` assembly. Modules take their numbers from the game.

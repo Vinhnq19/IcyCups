@@ -1,5 +1,13 @@
 # Nhật ký: Quang Vinh
 
+## 2027-01-02 · feat/ice-grid (gộp vào main)
+- Đã làm: mốc 1, đủ 8 bước: `IcyCups.Core` với `IceGrid` và ba cách duyệt, bản ghi điểm chạm, đối chiếu với bản HTML, `GridView`, `GridBench`, số đo trong `docs/benchmark.md`. Chọn cách C. Shader đá đủ, người dùng đã duyệt ảnh.
+- Soát chéo (Astra, icycups-reviewer) tìm ra: C# lệch một nhịp so với bản HTML, và script xuất mẫu lệch y hệt nên test vẫn qua. Script giờ gọi thẳng `step()` của bản HTML.
+- Bẫy đo: bài đo phần lớn chạy lúc đá đứng yên thì tôn cách B, C lên; cửa sổ Chrome bị che thì trang ngừng vẽ và bài đo đứng; mỗi ván mẫu phải có hạt trống cả hai bên; `ProfilerRecorder` đọc trong vòng `EditorApplication.Step()` luôn ra 0, kể cả khi cố ý tạo rác.
+- Verify: `dotnet test` 46/46, EditMode 235/235, PlayMode 6/6; bản web và APK thường trên Chrome máy tính, Chrome Oppo, APK Oppo.
+- Chưa verify: Profiler trên Android, Safari, file lưu sau khi tắt hẳn app.
+- Tiếp theo: mốc 2, chờ người dùng bảo. Chưa commit: gói MCP for Unity, `.mcp.json`, `ProjectSettings`.
+
 ## 2027-01-01 · fix/minor-issues (gộp vào main)
 - Đã làm: sửa 6 lỗi nhẹ: lưu khi mất focus, nhận ra định dạng lưu mới hơn, ba ngón lúc game khựng, phím Enter lúc chuyển màn, `ReducedMotion` giữa chừng, bộ nghe sự kiện web bị trùng. Siết ba test yếu ở `KitTests`, `TweensTests`, `MainSceneTests`.
 - Không sửa: lỗi `fsync` bị Unity bỏ qua. Phải gọi thẳng `libc` mà chưa test được trên máy thật, gọi sai thì hỏng mọi lần lưu trên Android.

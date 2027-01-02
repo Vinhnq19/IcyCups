@@ -115,8 +115,8 @@ Chạm ly ──► PlayerCommand(tick, ô) ──► GameSession.Step()
 
 - 128 × 128 ô, mỗi ô một byte: 0 là trống, 1–9 là vị. Mảng thứ hai giữ sắc độ của hạt và cờ đông cứng.
 - Chạy 60 nhịp cố định mỗi giây. Mỗi nhịp duyệt từ dưới lên: rơi thẳng, không được thì trượt chéo.
-- Hướng trượt trái hay phải lấy từ bộ sinh số riêng theo seed. Lõi chỉ dùng số nguyên để web, Android và máy tính ra cùng kết quả.
-- Số bước rơi trong mỗi nhịp sẽ chốt ở mốc 1, bằng cách so video với bản gốc. Hạt rơi 1 ô mỗi nhịp mất hơn 2 giây mới từ đỉnh xuống đáy, nhiều khả năng quá chậm.
+- Hướng trượt trái hay phải là mã băm của seed, bước rơi và vị trí hạt, không rút lần lượt từ bộ sinh số: cách B, C bỏ qua một ô thì các hạt sau vẫn phải nhận đúng hướng cũ. Lõi chỉ dùng số nguyên để web, Android và máy tính ra cùng kết quả.
+- Mỗi nhịp 2 bước rơi, hạt đi từ đỉnh xuống đáy mất khoảng 1,1 giây. Đã chơi thử và chốt ở mốc 1.
 
 **Tối ưu, làm và đo từng bước:**
 
@@ -124,9 +124,9 @@ Chạm ly ──► PlayerCommand(tick, ô) ──► GameSession.Step()
 |---|---|---|
 | A | Duyệt cả lưới | Mốc so sánh |
 | B | Chỉ duyệt cột vừa có hạt di chuyển và hai cột bên cạnh | Rẻ hơn nhiều khi tranh đứng yên |
-| C | Mỗi cột nhớ khoảng hàng đang động | Rẻ hơn nữa khi chỉ đáy sụp |
+| C | Mỗi cột nhớ hàng thấp nhất còn phải xem | Rẻ hơn nữa khi chỉ đáy sụp |
 
-Mỗi bước phải ra **đúng kết quả** của bước A trên cùng bộ ván ghi lại, rồi mới được tính là tối ưu.
+Mỗi bước phải ra **đúng kết quả** của bước A trên cùng bộ ván ghi lại, rồi mới được tính là tối ưu. Đã đo và chọn C, số đo ở [benchmark.md](benchmark.md).
 
 ### 4.2 Băng chuyền và cách ly hứng đá
 
@@ -290,7 +290,7 @@ Mỗi mốc kết thúc bằng một bản chạy được và một bài giải
 | Mốc | Làm | Xong khi |
 |---|---|---|
 | **0. Dựng xưởng** | Cài hỗ trợ Web và Android, tạo project, Git, các khối code, test chạy ngoài Unity | Ô vuông trống chạy được trên web và điện thoại. *Xong ngày 31/12/2026: web chạy 90 FPS, APK chạy 60 FPS trên Oppo A78* |
-| **1. Hạt đá** | Lưới hạt, tối ưu A → B → C, shader đá | Chạm đâu đá sụp đó, 60 FPS, có bảng đo |
+| **1. Hạt đá** | Lưới hạt, tối ưu A → B → C, shader đá | Chạm đâu đá sụp đó, 60 FPS, có bảng đo. *Xong ngày 02/01/2027: trên Oppo A78, lúc đá sụp, web chạy 90 FPS, APK chạy 60 FPS* |
 | **2. Luật lõi** | Lưới ly, băng, hứng đá, thắng thua, bản ghi | Chơi trọn 3 màn bằng hình khối thô, chạy lại trùng khớp |
 | **3. Màn hình mẫu** | Ly thủy tinh, quầy, hiệu ứng, 8 tiếng đầu tiên | M nhìn, nghe, chơi và nói "được" |
 | **4. Công cụ màn** | Nhập tranh, sửa màn, ba bot, báo cáo | Dựng một màn mới mà không sửa code |
